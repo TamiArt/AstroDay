@@ -5,8 +5,8 @@ import { analyzeTransits, type TransitAnalysisReport, type TransitLifeArea, type
 import { GlassCard } from '../common/GlassCard';
 import { TermTooltip } from '../common/TermTooltip';
 
-interface NatalTransitsTabProps { natalChart: NatalChartType; }
-const formatDate = (date: Date) => date.toLocaleString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+interface NatalTransitsTabProps { natalChart: NatalChartType; timezone: string; }
+const formatDate = (date: Date, timezone: string) => date.toLocaleString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: timezone });
 const PLANETS: Record<string, string> = { Sun: 'Солнце', Moon: 'Луна', Mars: 'Марс', Mercury: 'Меркурий', Jupiter: 'Юпитер', Venus: 'Венера', Saturn: 'Сатурн', Rahu: 'Раху', Ketu: 'Кету' };
 const PLANET_MEANINGS: Record<string, string> = {
   Sun: 'уверенность, цели, самостоятельность и желание проявить себя',
@@ -107,9 +107,9 @@ function TransitReport({ report }: { report: TransitAnalysisReport }) {
       <p className="mt-1 text-sm text-gray-700"><strong>Махадаша</strong> — большой жизненный период, задающий общий фон. <strong>Антардаша</strong> — более короткий этап внутри него. <strong>Пратьянтардаша</strong> — ещё более короткий подпериод, который уточняет текущий отрезок времени. Все три уровня перекрываются по времени и рассматриваются вместе. Они не означают три отдельных события.</p>
     </div>
     <div className="grid gap-3 md:grid-cols-3">
-      <div className="rounded-xl border border-purple-100 bg-purple-50 p-4"><p className="text-xs font-semibold uppercase text-purple-700">Большой период — Махадаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.mahadasha}</p><p className="text-xs text-gray-600">До {formatDate(report.dasha.mahadashaEnd)}</p></div>
-      <div className="rounded-xl border border-blue-100 bg-blue-50 p-4"><p className="text-xs font-semibold uppercase text-blue-700">Подпериод — Антардаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.antardasha ?? 'Не определена'}</p><p className="text-xs text-gray-600">Уточняет большой период</p>{report.dasha.antardashaEnd && <p className="mt-1 text-xs text-gray-600">До {formatDate(report.dasha.antardashaEnd)}</p>}</div>
-      <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4"><p className="text-xs font-semibold uppercase text-indigo-700">Короткий подпериод — Пратьянтардаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.pratyantardasha ?? 'Не определена'}</p><p className="text-xs text-gray-600">Уточняет ближайший отрезок</p>{report.dasha.pratyantardashaEnd && <p className="mt-1 text-xs text-gray-600">До {formatDate(report.dasha.pratyantardashaEnd)}</p>}</div>
+      <div className="rounded-xl border border-purple-100 bg-purple-50 p-4"><p className="text-xs font-semibold uppercase text-purple-700">Большой период — Махадаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.mahadasha}</p><p className="text-xs text-gray-600">До {formatDate(report.dasha.mahadashaEnd, timezone)}</p></div>
+      <div className="rounded-xl border border-blue-100 bg-blue-50 p-4"><p className="text-xs font-semibold uppercase text-blue-700">Подпериод — Антардаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.antardasha ?? 'Не определена'}</p><p className="text-xs text-gray-600">Уточняет большой период</p>{report.dasha.antardashaEnd && <p className="mt-1 text-xs text-gray-600">До {formatDate(report.dasha.antardashaEnd, timezone)}</p>}</div>
+      <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4"><p className="text-xs font-semibold uppercase text-indigo-700">Короткий подпериод — Пратьянтардаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.pratyantardasha ?? 'Не определена'}</p><p className="text-xs text-gray-600">Уточняет ближайший отрезок</p>{report.dasha.pratyantardashaEnd && <p className="mt-1 text-xs text-gray-600">До {formatDate(report.dasha.pratyantardashaEnd, timezone)}</p>}</div>
     </div>
     <Section title="Где сейчас сосредоточено внимание по транзитам" count={report.positions.length}>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{report.positions.map((item) => <PositionCard key={item.planet} item={item}/>)}</div>
@@ -136,13 +136,13 @@ function TransitReport({ report }: { report: TransitAnalysisReport }) {
   </div>;
 }
 
-export function NatalTransitsTab({ natalChart }: NatalTransitsTabProps) {
+export function NatalTransitsTab({ natalChart, timezone }: NatalTransitsTabProps) {
   const report = useMemo(() => {
     try { return { data: analyzeTransits(natalChart), error: null }; }
     catch (error) { return { data: null, error: error instanceof Error ? error.message : 'Не удалось рассчитать транзиты' }; }
   }, [natalChart]);
   return <div className="space-y-5">
-    <GlassCard><div className="flex items-start gap-3"><div className="rounded-xl bg-indigo-100 p-3"><Orbit className="h-6 w-6 text-indigo-700"/></div><div><h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">Транзиты и натальная карта <TermTooltip term="transit" /></h2><p className="mt-1 text-sm text-gray-600">Положение планет на {formatDate(report.data?.moment ?? new Date())}. Здесь показано, какие темы натальной карты символически затрагиваются движением планет на выбранный момент.</p></div></div></GlassCard>
+    <GlassCard><div className="flex items-start gap-3"><div className="rounded-xl bg-indigo-100 p-3"><Orbit className="h-6 w-6 text-indigo-700"/></div><div><h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">Транзиты и натальная карта <TermTooltip term="transit" /></h2><p className="mt-1 text-sm text-gray-600">Положение планет на {formatDate(report.data?.moment ?? new Date(), timezone)}. Здесь показано, какие темы натальной карты символически затрагиваются движением планет на выбранный момент.</p></div></div></GlassCard>
     {report.error ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{report.error}</div> : report.data && <TransitReport report={report.data}/>}
   </div>;
 }
