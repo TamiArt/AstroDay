@@ -156,6 +156,7 @@ export function CurrentMoment({
             </p>
           </div>
         ) : (
+        <>
         <div>
           <div
             className="p-5 rounded-2xl mb-3"
@@ -211,7 +212,7 @@ export function CurrentMoment({
             </div>
           )}
         </div>
-
+        </>
         )}
         {/* Current Nakshatra */}
         <div
