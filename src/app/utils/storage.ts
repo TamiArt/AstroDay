@@ -759,8 +759,10 @@ export function validateUserProfile(value: unknown): UserProfile | null {
 
   const currentLocation = normalizeCurrentLocation(source.currentLocation);
   if (currentLocation) profile.currentLocation = currentLocation;
-  if (source.currentLocationMode === 'current' || source.currentLocationMode === 'birth') {
-    profile.currentLocationMode = source.currentLocationMode;
+  if (source.currentLocationMode === 'birth') {
+    profile.currentLocationMode = 'birth';
+  } else if (source.currentLocationMode === 'current' && currentLocation) {
+    profile.currentLocationMode = 'current';
   }
 
   const relatives = normalizeRelatives(source.relatives);
