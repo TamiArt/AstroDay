@@ -4,6 +4,7 @@ import type { PanchangData } from '../utils/panchang';
 import type { PlanetaryHourInfo } from '../utils/planetaryHours';
 import { generatePersonalRecommendations } from '../utils/personalRecommendations';
 import { getPlanetIcon, getPlanetName } from '../utils/planetUtils';
+import { GlassCard } from './common/GlassCard';
 import type { UserProfile } from '../utils/storage';
 import { DayHeadline } from './daily-report/DayHeadline';
 import { TopRecommendations } from './daily-report/TopRecommendations';
@@ -131,7 +132,7 @@ export function DailyReport({
         personalRecommendation={recommendation}
       />
 
-      <section className="rounded-3xl border border-border p-5 sm:p-6">
+      <GlassCard>
         <div className="mb-4">
           <h2 className="text-lg font-semibold">Связи с вашей натальной картой</h2>
           <p className="mt-1 text-sm opacity-65">Коротко о том, какие темы символически выделяются сегодня.</p>
@@ -183,7 +184,7 @@ export function DailyReport({
         >
           Посмотреть все астрологические связи
         </button>
-      </section>
+      </GlassCard>
 
       <FavorableWindows planetaryHour={planetaryHour} windows={favorableWindows} />
 
