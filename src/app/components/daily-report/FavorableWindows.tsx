@@ -8,15 +8,15 @@ interface FavorableWindowsProps {
 }
 
 export function FavorableWindows({ planetaryHour, windows }: FavorableWindowsProps) {
-  const visibleWindows = windows.length > 0
-    ? windows
-    : [`Сейчас планетарный час ${planetaryHour}. В Джйотиш его символически связывают с темами этой планеты.`];
+  const hasReliableHour = planetaryHour !== '—' && planetaryHour.trim().length > 0;
+  const visibleWindows = windows;
 
   return (
     <GlassCard>
       <h3 className="mb-4">Планетарные часы <TermTooltip term="planetaryHour" /> и традиционные временные ориентиры</h3>
 
       <div className="space-y-3">
+        {!hasReliableHour && visibleWindows.length === 0 && <p className="rounded-xl border border-border p-4 text-sm opacity-75">Местное время планетарных часов пока не рассчитано. Укажите текущее местоположение и часовой пояс — приложение не будет подставлять место рождения.</p>}
         {visibleWindows.map((window, index) => (
           <div key={window} className="p-4 rounded-2xl border border-border">
             <div className="flex items-center justify-between mb-2">
