@@ -40,6 +40,7 @@ export interface UserProfile {
   timezone: string;
   timeUncertainty?: number;
   timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual' | 'device';
+  currentLocationMode?: 'current' | 'birth';
   currentLocation?: {
     place: string;
     latitude: number;
@@ -758,6 +759,9 @@ export function validateUserProfile(value: unknown): UserProfile | null {
 
   const currentLocation = normalizeCurrentLocation(source.currentLocation);
   if (currentLocation) profile.currentLocation = currentLocation;
+  if (source.currentLocationMode === 'current' || source.currentLocationMode === 'birth') {
+    profile.currentLocationMode = source.currentLocationMode;
+  }
 
   const relatives = normalizeRelatives(source.relatives);
   if (relatives) profile.relatives = relatives;
