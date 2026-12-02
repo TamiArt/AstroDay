@@ -85,7 +85,7 @@ export default function App() {
       <PWAStatus />
       {!profile ? (
         <Onboarding onComplete={handleOnboardingComplete} />
-      ) : !profile.currentLocationMode ? (
+      ) : (!profile.currentLocationMode || (profile.currentLocationMode === 'current' && !profile.currentLocation)) ? (
         <LocationChoiceGate profile={profile} onUpdate={(updatedProfile) => setProfile(updatedProfile)} />
       ) : (
         <Dashboard
