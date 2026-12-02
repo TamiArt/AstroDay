@@ -136,9 +136,7 @@ export function getDataPrecision(profile: UserProfile): DataPrecisionInfo {
     notes.push('Часовой пояс места рождения выбран по примерной региональной зоне. Сверьте его с историческим временем города на дату рождения.');
   }
 
-  if (!profile.currentLocation) {
-    notes.push('Текущее местоположение не задано: планетарные часы и местные временные окна не используются. Часовой пояс для даты дня берётся с устройства.');
-  } else {
+  if (profile.currentLocation) {
     const updatedAt = Date.parse(profile.currentLocation.lastUpdated);
     if (!Number.isFinite(updatedAt) || Date.now() - updatedAt > 7 * 24 * 60 * 60 * 1000) {
       notes.push('Данные текущего местоположения устарели или не подтверждены. Обновите их, если вы переехали или путешествуете.');
