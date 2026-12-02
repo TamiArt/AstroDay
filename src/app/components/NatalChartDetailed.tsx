@@ -153,12 +153,15 @@ export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedPr
           <p><span className="font-semibold text-gray-800">Время рождения:</span> {profile.birthTime}</p>
           <p className="sm:col-span-2"><span className="font-semibold text-gray-800">Место рождения:</span> {profile.birthPlace}</p>
         </div>
-        <p className="mt-2 text-xs text-gray-500">
-          Расчёт: сидерический зодиак, айанамша Лахири, дома Whole Sign.
-          {(profile.timeUncertainty ?? 0) > 0
-            ? ` Указана неопределённость времени рождения: ±${profile.timeUncertainty ?? 0} мин.; это может повлиять на Асцендент и точность домов.`
-            : ' Точность времени особенно важна для Асцендента, домов и дробных карт.'}
-        </p>
+        <details className="mt-3 text-xs text-gray-500">
+          <summary className="cursor-pointer font-medium">Параметры расчёта и точность времени</summary>
+          <p className="mt-2">
+            Сидерический зодиак, айанамша Лахири, система домов Whole Sign.
+            {(profile.timeUncertainty ?? 0) > 0
+              ? ` Неопределённость времени рождения: ±${profile.timeUncertainty ?? 0} мин.; это может повлиять на Асцендент и дома.`
+              : ' Точность времени особенно важна для Асцендента, домов и дробных карт.'}
+          </p>
+        </details>
       </div>
 
       <nav aria-label="Разделы натальной карты" className="grid gap-3 sm:grid-cols-2">
