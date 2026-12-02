@@ -59,12 +59,25 @@ function getBasePlanetName(name: string): string {
   return name.replace(/^(Transit|Natal)\s+/i, '');
 }
 
+const TRANSIT_SUBJECT: Record<string, string> = {
+  Sun: 'транзитное Солнце', Moon: 'транзитная Луна', Mars: 'транзитный Марс',
+  Mercury: 'транзитный Меркурий', Jupiter: 'транзитный Юпитер',
+  Venus: 'транзитная Венера', Saturn: 'транзитный Сатурн',
+  Rahu: 'транзитный Раху', Ketu: 'транзитный Кету',
+};
+const NATAL_TARGET: Record<string, string> = {
+  Sun: 'натальному Солнцу', Moon: 'натальной Луне', Mars: 'натальному Марсу',
+  Mercury: 'натальному Меркурию', Jupiter: 'натальному Юпитеру',
+  Venus: 'натальной Венере', Saturn: 'натальному Сатурну',
+  Rahu: 'натальному Раху', Ketu: 'натальному Кету',
+};
+
 function describeAspect(aspect: Aspect): string {
   const first = getPlanetName(getBasePlanetName(aspect.planet1));
   const second = getPlanetName(getBasePlanetName(aspect.planet2));
   const label = ASPECT_LABELS[aspect.type];
   if (aspect.isTransit || aspect.context === 'transit') {
-    return `Транзитный ${first} в ${label} к натальной ${second}.`;
+    return `${TRANSIT_SUBJECT[getBasePlanetName(aspect.planet1)] ?? 'Транзитная планета'} в ${label} к ${NATAL_TARGET[getBasePlanetName(aspect.planet2)] ?? 'натальной планете'}.`;
   }
   return `${first} и ${second}: ${label}.`;
 }
