@@ -22,6 +22,7 @@ interface UseAstroCalculationsResult {
   favorableWindows: string[];
   isLoading: boolean;
   error: string | null;
+  calculationWarnings: string[];
   retry: () => void;
 }
 
@@ -50,6 +51,7 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
   const [favorableWindows, setFavorableWindows] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [calculationWarnings, setCalculationWarnings] = useState<string[]>([]);
   const natalCacheRef = useRef<NatalCache | null>(null);
 
   const calculate = (showLoading = false) => {
@@ -57,6 +59,7 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
       setIsLoading(true);
     }
     setError(null);
+    const warnings: string[] = [];
 
     try {
       if (!profile.birthDate || !profile.birthTime) {
@@ -78,9 +81,16 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
         throw new Error('Неверный формат даты или времени рождения');
       }
 
+      const hasCurrentLocation = Boolean(profile.currentLocation);
       const currentLat = profile.currentLocation?.latitude ?? profile.latitude;
       const currentLon = profile.currentLocation?.longitude ?? profile.longitude;
-      const currentTimezone = profile.currentLocation?.timezone ?? profile.timezone;
+      const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const currentTimezone = profile.currentLocation?.timezone ?? (isValidIanaTimezone(deviceTimezone) ? deviceTimezone : profile.timezone);
+      if (!hasCurrentLocation) {
+        warnings.push('Текущее местоположение не задано. Лунные показатели рассчитаны на текущий момент, день недели — по часовому поясу устройства. Планетарные часы и точные местные временные окна пока не показываются. Укажите, где вы сейчас находитесь.');
+      } else if (profile.currentLocation?.timezoneAccuracy === 'estimated-longitude') {
+        warnings.push('Часовой пояс текущего места определён приблизительно. Проверьте его в настройках местоположения: от него зависит местное время и планетарные часы.');
+      }
 
       if (!isValidCoordinates(currentLat, currentLon)) {
         throw new Error('Неверные координаты текущего местоположения');
@@ -117,7 +127,7 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
         asp = calculateTransitAspects(natal, current);
       } catch (err) {
         console.warn('Ошибка расчёта аспектов:', err);
-        asp = [];
+        warnings.push('Не удалось рассчитать связи с натальной картой. Эти данные временно скрыты, чтобы не показывать неполный результат.');
       }
 
       let panch: PanchangData;
@@ -127,24 +137,29 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
         throw new Error(`Ошибка расчёта панчанга: ${err instanceof Error ? err.message : 'неизвестная ошибка'}`);
       }
 
-      let hour = 'Sun';
+      let hour = '—';
       let hourInfo: PlanetaryHourInfo | null = null;
-      try {
-        hourInfo = calculatePlanetaryHour(currentDate, currentLat, currentLon, currentTimezone);
-        hour = hourInfo.planet;
-      } catch (err) {
-        console.warn('Ошибка определения планетарного часа:', err);
-        hour = 'Sun';
-      }
-
       let windows: string[] = [];
-      try {
-        windows = calculateFavorableTimeWindows(currentDate, currentLat, currentLon, currentTimezone)
-          .slice(0, 3)
-          .map(window => `${window.label} — ${window.planet}`);
-      } catch (err) {
-        console.warn('Ошибка расчёта благоприятных окон:', err);
-        windows = [];
+      if (hasCurrentLocation) {
+        try {
+          hourInfo = calculatePlanetaryHour(currentDate, currentLat, currentLon, currentTimezone);
+          if (hourInfo.isFallback) {
+            warnings.push('Для этой даты и местности не удалось надёжно определить восход и закат. Планетарные часы и временные окна не показываются как точные.');
+            hourInfo = null;
+          } else {
+            hour = hourInfo.planet;
+            windows = calculateFavorableTimeWindows(currentDate, currentLat, currentLon, currentTimezone)
+              .filter(window => window.end > currentDate)
+              .slice(0, 3)
+              .map(window => `${window.label} — ${window.planet}`);
+          }
+        } catch (err) {
+          console.warn('Ошибка определения планетарного часа:', err);
+          warnings.push('Не удалось рассчитать местные планетарные часы. Остальные астрологические показатели доступны.');
+          hourInfo = null;
+          hour = '—';
+          windows = [];
+        }
       }
 
       setNatalChart(natal);
@@ -154,6 +169,7 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
       setPlanetaryHour(hour);
       setPlanetaryHourInfo(hourInfo);
       setFavorableWindows(windows);
+      setCalculationWarnings(warnings);
       setError(null);
     } catch (err) {
       console.error('Ошибка астрологических расчётов:', err);
@@ -183,6 +199,7 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
     favorableWindows,
     isLoading,
     error,
+    calculationWarnings,
     retry: () => calculate(true)
   };
 }
