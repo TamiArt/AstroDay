@@ -5,8 +5,9 @@ import { UserProfile } from '../utils/storage';
 import type { NatalChart } from '../utils/astrology';
 import { getPersonalizedAstronomicalEvent, SIGNIFICANT_ASTRONOMICAL_EVENTS } from '../utils/significantAstronomicalEvents';
 import { DayForecast, getForecastsInRange, isOnline } from '../utils/indexedDB';
-import { FORECAST_CALC_VERSION, getForecastProfileKey, getOrCalculateForecast } from '../utils/forecastCalculations';
+import { FORECAST_CALC_VERSION, getForecastProfileKey, getForecastTimezone, getOrCalculateForecast } from '../utils/forecastCalculations';
 import { formatDateKey } from '../utils/dateUtils';
+import { createDateInTimezone } from '../utils/timezones';
 import { GlassCard } from './common/GlassCard';
 import { DayForecastModal } from './DayForecastModal';
 import { SMART_CALENDAR_AREAS, compareSmartForecastPeriods, getForecastAreaIds, summarizeSmartMonth, type SmartCalendarAreaId } from '../utils/smartCalendar';
@@ -18,6 +19,13 @@ interface ForecastCalendarProps {
 
 export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const timezone = getForecastTimezone(profile);
+  const monthParts = new Intl.DateTimeFormat('en-US', { timeZone: timezone, year: 'numeric', month: '2-digit' }).formatToParts(currentMonth);
+  const monthYear = Number(monthParts.find((part) => part.type === 'year')?.value);
+  const monthNumber = Number(monthParts.find((part) => part.type === 'month')?.value);
+  const monthStartKey = `${monthYear}-${String(monthNumber).padStart(2, '0')}-01`;
+  const monthStart = createDateInTimezone(monthStartKey, '12:00', timezone);
+  const monthDaysCount = new Date(Date.UTC(monthYear, monthNumber, 0)).getUTCDate();
   const [forecasts, setForecasts] = useState<Map<string, DayForecast>>(new Map());
   const [currentPeriodForecasts, setCurrentPeriodForecasts] = useState<DayForecast[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,12 +57,12 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
   const loadMonthForecasts = async () => {
     setIsLoading(true);
     try {
-      const firstDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
-      const lastDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
+      const firstDay = monthStart;
+      const lastDay = createDateInTimezone(`${monthYear}-${String(monthNumber).padStart(2, '0')}-${String(monthDaysCount).padStart(2, '0')}`, '12:00', timezone);
 
       // Загружаем прогнозы из IndexedDB
-      const startDate = formatDateKey(firstDay);
-      const endDate = formatDateKey(lastDay);
+      const startDate = formatDateKey(firstDay, timezone);
+      const endDate = formatDateKey(lastDay, timezone);
       const monthForecasts = await getForecastsInRange(startDate, endDate);
       const profileKey = getForecastProfileKey(profile);
 
@@ -66,12 +74,16 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
       setForecasts(forecastMap);
 
       const now = new Date();
-      const sameAsCurrentMonth = now.getFullYear() === currentMonth.getFullYear() && now.getMonth() === currentMonth.getMonth();
+      const nowParts = new Intl.DateTimeFormat('en-US', { timeZone: timezone, year: 'numeric', month: '2-digit' }).formatToParts(now);
+      const sameAsCurrentMonth = Number(nowParts.find((part) => part.type === 'year')?.value) === monthYear && Number(nowParts.find((part) => part.type === 'month')?.value) === monthNumber;
       if (sameAsCurrentMonth) {
         setCurrentPeriodForecasts([...forecastMap.values()]);
       } else {
-        const currentStart = formatDateKey(new Date(now.getFullYear(), now.getMonth(), 1));
-        const currentEnd = formatDateKey(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+        const currentYear = Number(nowParts.find((part) => part.type === 'year')?.value);
+        const currentMonthNumber = Number(nowParts.find((part) => part.type === 'month')?.value);
+        const currentDays = new Date(Date.UTC(currentYear, currentMonthNumber, 0)).getUTCDate();
+        const currentStart = `${currentYear}-${String(currentMonthNumber).padStart(2, '0')}-01`;
+        const currentEnd = `${currentYear}-${String(currentMonthNumber).padStart(2, '0')}-${String(currentDays).padStart(2, '0')}`;
         const currentForecasts = await getForecastsInRange(currentStart, currentEnd);
         setCurrentPeriodForecasts(currentForecasts.filter((item) => item.profileKey === profileKey && item.calcVersion === FORECAST_CALC_VERSION));
       }
@@ -82,9 +94,9 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
     }
   };
 
-  const monthDays = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).getDate();
+  const monthDays = monthDaysCount;
   const monthAstronomicalEvents = useMemo(() => SIGNIFICANT_ASTRONOMICAL_EVENTS
-    .filter((event) => event.date.startsWith(currentMonth.getFullYear() + '-' + String(currentMonth.getMonth() + 1).padStart(2, '0')))
+    .filter((event) => event.date.startsWith(`${monthYear}-${String(monthNumber).padStart(2, '0')}`))
     .map((event) => {
       try {
         return getPersonalizedAstronomicalEvent(event, natalChart);
@@ -97,8 +109,8 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
   [currentMonth, natalChart]);
   const eventDates = useMemo(() => new Set(monthAstronomicalEvents.map((item) => item.event.date)), [monthAstronomicalEvents]);
   const monthForecastList = useMemo(() => [...forecasts.values()], [forecasts]);
-  const selectedMonthLabel = currentMonth.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
-  const currentMonthLabel = new Date().toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+  const selectedMonthLabel = currentMonth.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone: timezone });
+  const currentMonthLabel = new Date().toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone: timezone });
   const filteredTargetForecasts = areaFilter === 'all' ? monthForecastList : monthForecastList.filter((item) => getForecastAreaIds(item).includes(areaFilter));
   const filteredCurrentForecasts = areaFilter === 'all' ? currentPeriodForecasts : currentPeriodForecasts.filter((item) => getForecastAreaIds(item).includes(areaFilter));
   const periodComparison = useMemo(() => {
@@ -113,11 +125,9 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
   const openDay = async (date: Date) => {
     setSelectedDate(date);
     setComparisonForecast(null);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const target = new Date(date);
-    target.setHours(0, 0, 0, 0);
-    if (target.getTime() === today.getTime()) return;
+    const todayKey = formatDateKey(new Date(), timezone);
+    const targetKey = formatDateKey(date, timezone);
+    if (targetKey === todayKey) return;
     try {
       const current = await getOrCalculateForecast(today, profile);
       setComparisonForecast(current);
@@ -127,7 +137,7 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
   };
 
   const handleDayClick = async (date: Date) => {
-    const dateStr = formatDateKey(date);
+    const dateStr = formatDateKey(date, timezone);
     const forecast = forecasts.get(dateStr);
 
     if (forecast) {
@@ -155,14 +165,11 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
   };
 
   const renderCalendar = () => {
-    const firstDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
-    const lastDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
-    const daysInMonth = lastDay.getDate();
-    const startingDayOfWeek = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = monthDaysCount;
+    const startingDayOfWeek = (new Date(Date.UTC(monthYear, monthNumber - 1, 1)).getUTCDay() + 6) % 7;
 
     const days = [];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const todayKey = formatDateKey(new Date(), timezone);
 
     // Пустые ячейки до первого дня месяца
     for (let i = 0; i < startingDayOfWeek; i++) {
@@ -171,11 +178,11 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
 
     // Дни месяца
     for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-      const dateStr = formatDateKey(date);
+      const dateStr = `${monthYear}-${String(monthNumber).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const date = createDateInTimezone(dateStr, '12:00', timezone);
       const forecast = forecasts.get(dateStr);
-      const isToday = date.getTime() === today.getTime();
-      const isPast = date < today;
+      const isToday = dateStr === todayKey;
+      const isPast = dateStr < todayKey;
       const hiddenByFilter = Boolean(forecast && areaFilter !== 'all' && !getForecastAreaIds(forecast).includes(areaFilter));
       const hasAstronomicalEvent = eventDates.has(dateStr);
 
@@ -218,11 +225,11 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
   };
 
   const goToPreviousMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1));
+    setCurrentMonth(createDateInTimezone(`${new Date(Date.UTC(monthYear, monthNumber - 2, 1)).getUTCFullYear()}-${String(new Date(Date.UTC(monthYear, monthNumber - 2, 1)).getUTCMonth() + 1).padStart(2, '0')}-01`, '12:00', timezone));
   };
 
   const goToNextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
+    setCurrentMonth(createDateInTimezone(`${new Date(Date.UTC(monthYear, monthNumber, 1)).getUTCFullYear()}-${String(new Date(Date.UTC(monthYear, monthNumber, 1)).getUTCMonth() + 1).padStart(2, '0')}-01`, '12:00', timezone));
   };
 
   const goToToday = () => {
