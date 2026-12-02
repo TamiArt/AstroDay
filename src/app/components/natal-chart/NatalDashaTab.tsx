@@ -120,7 +120,7 @@ function PlanetProfile({ analysis }: { analysis: DashaLayerAnalysis }) {
   );
 }
 
-function PeriodCard({ analysis, active = false }: { analysis: DashaLayerAnalysis; active?: boolean }) {
+function PeriodCard({ analysis, active = false, timezone }: { analysis: DashaLayerAnalysis; active?: boolean; timezone: string }) {
   return (
     <details className={`rounded-xl border bg-white p-4 ${active ? 'border-purple-300 shadow-sm' : 'border-gray-200'}`} open={active}>
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
@@ -174,15 +174,15 @@ export function NatalDashaTab({ natalChart, timezone }: NatalDashaTabProps) {
       <GlassCard>
         <div className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-purple-700" /><h3 className="text-lg font-semibold text-gray-900">Почему выделены именно эти темы</h3></div>
         <p className="mt-2 mb-4 text-sm text-gray-600">Период сам по себе не описывает вашу жизнь. Приложение сопоставляет его планету с конкретными домами вашей карты: где она находится и какими домами управляет. Ниже показаны эти связи и исходные данные. Дополнительные карты могут уточнить трактовку, но не заменяют основную карту рождения.</p>
-        <PeriodCard analysis={current.mahadasha} active />
-        {current.antardasha && <PeriodCard analysis={current.antardasha} active />}
-        {current.pratyantardasha && <PeriodCard analysis={current.pratyantardasha} active />}
+        <PeriodCard analysis={current.mahadasha} active timezone={timezone} />
+        {current.antardasha && <PeriodCard analysis={current.antardasha} active timezone={timezone} />}
+        {current.pratyantardasha && <PeriodCard analysis={current.pratyantardasha} active timezone={timezone} />}
       </GlassCard>
 
       <GlassCard>
         <div className="flex items-center gap-2"><Layers3 className="h-5 w-5 text-indigo-700" /><h3 className="text-lg font-semibold text-gray-900">Короткие периоды внутри текущей Махадаши</h3></div>
         <p className="mt-2 mb-3 text-sm text-gray-600">Внутри большого периода последовательно меняются более короткие периоды. Откройте нужный, чтобы увидеть, с какими жизненными темами связан его управитель.</p>
-        <div className="space-y-2">{report.mahadashaAntardashas.map((item, index) => <PeriodCard key={`${item.planet}-${index}`} analysis={item} active={item.planet === current.antardasha?.planet && item.startDate.getTime() === current.antardasha.startDate.getTime()} />)}</div>
+        <div className="space-y-2">{report.mahadashaAntardashas.map((item, index) => <PeriodCard key={`${item.planet}-${index}`} analysis={item} timezone={timezone} active={item.planet === current.antardasha?.planet && item.startDate.getTime() === current.antardasha.startDate.getTime()} />)}</div>
       </GlassCard>
 
       {current.antardasha && <GlassCard>
