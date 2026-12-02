@@ -45,7 +45,7 @@ export interface UserProfile {
     latitude: number;
     longitude: number;
     timezone: string;
-    timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual';
+    timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual' | 'device';
     lastUpdated: string;
   };
   relatives?: Relative[];
