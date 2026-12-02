@@ -188,7 +188,7 @@ export function NatalDashaTab({ natalChart, timezone }: NatalDashaTabProps) {
       {current.antardasha && <GlassCard>
         <div className="flex items-center gap-2"><Clock3 className="h-5 w-5 text-indigo-700" /><h3 className="text-lg font-semibold text-gray-900">Ещё более короткие этапы текущего подпериода</h3></div>
         <p className="mt-2 mb-3 text-sm text-gray-600">Это самые короткие из отображаемых этапов. Они уточняют, какая планета символически выделяется внутри текущего подпериода.</p>
-        <div className="space-y-2">{report.antardashaPratyantardashas.map((item, index) => <PeriodCard key={`${item.planet}-${index}`} analysis={item} active={item.planet === current.pratyantardasha?.planet && item.startDate.getTime() === current.pratyantardasha.startDate.getTime()} />)}</div>
+        <div className="space-y-2">{report.antardashaPratyantardashas.map((item, index) => <PeriodCard key={`${item.planet}-${index}`} analysis={item} timezone={timezone} active={item.planet === current.pratyantardasha?.planet && item.startDate.getTime() === current.pratyantardasha.startDate.getTime()} />)}</div>
       </GlassCard>}
 
       <GlassCard>
