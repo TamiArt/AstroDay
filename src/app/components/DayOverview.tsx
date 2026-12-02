@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronUp, Info, Sparkles } from 'lucide-react';
 import type { NatalChart } from '../utils/astrology';
 import { getNakshatra, getNakshatraPada, NAKSHATRAS } from '../utils/astrology';
@@ -10,24 +10,21 @@ import {
   type DayLifeAreaAnalysis,
 } from '../utils/dayOverviewAnalysis';
 import { GlassCard } from './common/GlassCard';
+import { formatDateKey } from '../utils/dateUtils';
+import { createDateInTimezone } from '../utils/timezones';
 
 interface DayOverviewProps {
   natalChart: NatalChart;
   currentChart: NatalChart;
   aspects: Aspect[];
   panchang: PanchangData;
+  timezone: string;
 }
 
-function localDateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function formatLongDate(dateKey: string): string {
-  const date = new Date(`${dateKey}T12:00:00`);
-  return date.toLocaleDateString('ru-RU', {
+function formatLongDate(dateKey: string, timezone: string): string {
+  const moment = createDateInTimezone(dateKey, '12:00', timezone);
+  return moment.toLocaleDateString('ru-RU', {
+    timeZone: timezone,
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
 }
@@ -326,11 +323,14 @@ function Methodology({ report }: { report: TransitAnalysisReport }) {
   );
 }
 
-export function DayOverview({ natalChart }: DayOverviewProps) {
-  const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
+export function DayOverview({ natalChart, timezone }: DayOverviewProps) {
+  const [selectedDate, setSelectedDate] = useState(() => formatDateKey(new Date(), timezone));
+  useEffect(() => {
+    setSelectedDate(formatDateKey(new Date(), timezone));
+  }, [timezone]);
   const calculation = useMemo(() => {
     try {
-      const moment = new Date(`${selectedDate}T12:00:00`);
+      const moment = createDateInTimezone(selectedDate, '12:00', timezone);
       if (!Number.isFinite(moment.getTime())) throw new Error('Выберите корректную дату.');
       if (moment < natalChart.date) throw new Error('Выбранная дата не может быть раньше даты рождения.');
       const report = analyzeTransits(natalChart, moment);
@@ -343,7 +343,7 @@ export function DayOverview({ natalChart }: DayOverviewProps) {
         error: error instanceof Error ? error.message : 'Не удалось рассчитать персональный прогноз.',
       };
     }
-  }, [selectedDate, natalChart]);
+  }, [selectedDate, natalChart, timezone]);
 
   const mainArea = calculation.areas
     .filter((area) => area.evidenceCount > 0)
@@ -359,8 +359,8 @@ export function DayOverview({ natalChart }: DayOverviewProps) {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider opacity-60">Персональный прогноз</p>
             <h2 className="mt-1 text-2xl font-semibold">Прогноз на выбранный день</h2>
-            <p className="mt-1 text-sm opacity-70">{formatLongDate(selectedDate)}</p>
-            <p className="mt-1 text-xs opacity-65">Момент расчёта: 12:00, местное время браузера ({Intl.DateTimeFormat().resolvedOptions().timeZone || 'часовой пояс браузера'}). Быстрые факторы, особенно Луна, могут меняться в течение дня.</p>
+            <p className="mt-1 text-sm opacity-70">{formatLongDate(selectedDate, timezone)}</p>
+            <p className="mt-1 text-xs opacity-65">Момент расчёта: 12:00 по местному времени ({timezone}). Быстрые факторы, особенно Луна, могут меняться в течение дня.</p>
           </div>
           <label className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm">
             <CalendarDays className="h-4 w-4 opacity-60" />
