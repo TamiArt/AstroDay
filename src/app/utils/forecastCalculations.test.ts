@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getForecastProfileKey, getForecastTimezone } from './forecastCalculations';
+import { calculateDayForecast, getForecastProfileKey, getForecastTimezone } from './forecastCalculations';
 import { formatDateKey } from './dateUtils';
 import type { UserProfile } from './storage';
 
@@ -64,3 +64,9 @@ const uncertain = getForecastProfileKey({ ...baseProfile, timeUncertainty: 15 })
 assert.notEqual(first, uncertain, 'Birth-time uncertainty changes must invalidate forecast cache');
 
 console.log('forecastCalculations tests passed');
+
+const locationFreeForecast = await calculateDayForecast(new Date('2026-12-02T18:00:00.000Z'), baseProfile);
+assert.match(locationFreeForecast.planetaryHour, /Не рассчитан/);
+assert.equal(locationFreeForecast.favorableHours.length, 0, 'No local time windows without current coordinates');
+assert.ok(locationFreeForecast.precisionNotes.some((note) => note.includes('Текущее местоположение не задано')));
+console.log('location-free forecast tests passed');
