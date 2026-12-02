@@ -247,7 +247,7 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
             <div>
               <h2 className="mb-1">Календарь прогнозов</h2>
               <p className="opacity-70">
-                {currentMonth.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
+                {currentMonth.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone: timezone })}
               </p>
             </div>
           </div>
@@ -429,7 +429,7 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
       {selectedDate && (
         <DayForecastModal
           date={selectedDate}
-          forecast={forecasts.get(formatDateKey(selectedDate)) || null}
+          forecast={forecasts.get(formatDateKey(selectedDate, timezone)) || null}
           profile={profile}
           comparisonForecast={comparisonForecast}
           onClose={() => { setSelectedDate(null); setComparisonForecast(null); }}
