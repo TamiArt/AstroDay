@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getForecastProfileKey } from './forecastCalculations';
+import { getForecastProfileKey, getForecastTimezone } from './forecastCalculations';
 import { formatDateKey } from './dateUtils';
 import type { UserProfile } from './storage';
 
@@ -15,6 +15,7 @@ const baseProfile: UserProfile = {
 };
 
 const first = getForecastProfileKey(baseProfile);
+assert.equal(getForecastTimezone(baseProfile), Intl.DateTimeFormat().resolvedOptions().timeZone, 'Without a saved current location, forecasts must use the device timezone, not the birth timezone');
 const second = getForecastProfileKey({ ...baseProfile });
 assert.equal(first, second, 'Equivalent profiles must produce the same cache key');
 
