@@ -298,7 +298,9 @@ export function getHomePersonalizedRecommendations(
     }
 
     const personalization = isEmphasized
-      ? `Этот сектор сейчас усиливается за счёт Даши ${getPlanetName(dasha.planet)} и часового правителя ${planetaryHour}.`
+      ? planetaryHour
+        ? `Этот сектор сейчас выделен символически по Даше ${getPlanetName(dasha.planet)} и планетарному часу ${planetaryHour}.`
+        : `Этот сектор выделен по символической теме Даши ${getPlanetName(dasha.planet)}; местный планетарный час не рассчитан.`
       : personalizedAdvice
         ? personalizedAdvice
         : `В этом секторе полезно сохранять спокойствие и порядок.`;
