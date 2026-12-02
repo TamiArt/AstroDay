@@ -30,7 +30,8 @@ export function getForecastTimezone(profile: UserProfile): string {
   const savedTimezone = profile.currentLocation?.timezone;
   if (savedTimezone && isValidIanaTimezone(savedTimezone)) return savedTimezone;
   const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return isValidIanaTimezone(deviceTimezone) ? deviceTimezone : 'UTC';
+  if (isValidIanaTimezone(deviceTimezone)) return deviceTimezone;
+  return isValidIanaTimezone(profile.timezone) ? profile.timezone : 'UTC';
 }
 
 export function getForecastProfileKey(profile: UserProfile): string {
