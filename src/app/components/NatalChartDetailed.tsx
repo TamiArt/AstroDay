@@ -136,6 +136,7 @@ export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedPr
                 year: 'numeric',
                 hour: '2-digit',
                 minute: '2-digit',
+                timeZone: profile.timezone,
               })}
             </p>
           </div>
