@@ -205,12 +205,12 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
             <div className="flex-1">
               <p className="mb-3 font-medium">Благоприятные окна времени</p>
               <div className="space-y-2">
-                {forecast.favorableHours.map((hour, index) => (
+                {forecast.favorableHours.length > 0 ? forecast.favorableHours.map((hour, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full" style={{ background: 'var(--neon-purple)' }} />
                     <span className="opacity-80">{hour}</span>
                   </div>
-                ))}
+                )) : <p className="text-sm opacity-70">Укажите текущее местоположение, чтобы рассчитать местные временные окна. Без координат приложение не подставляет место рождения.</p>}
               </div>
             </div>
           </div>
@@ -221,7 +221,7 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
           <div className="flex items-start gap-2">
             <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5 opacity-70" />
             <p className="text-sm opacity-70">
-              Прогноз рассчитан для {profile.currentLocation?.place || profile.birthPlace}.
+              Прогноз рассчитан для {profile.currentLocation?.place || 'вашего часового пояса устройства'}.
               Время местное. Используйте как ориентир, а не как жёсткое правило.
             </p>
           </div>
