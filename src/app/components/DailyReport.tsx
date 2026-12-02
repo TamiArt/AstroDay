@@ -43,7 +43,7 @@ const ASPECT_GUIDANCE: Record<Aspect['type'], string> = {
 };
 
 function getBasePlanetName(name: string): string {
-  return name.replace(/^(Transit|Natal)\\s+/i, '');
+  return name.replace(/^(Transit|Natal)\s+/i, '');
 }
 
 function describeAspect(aspect: Aspect): string {
