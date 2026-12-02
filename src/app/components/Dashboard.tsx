@@ -188,7 +188,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               Привет, {profile.name}!
             </h1>
             <p className="opacity-70 mt-1">
-              {currentDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: profile.currentLocation?.timezone ?? profile.timezone })}
+              {currentDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: currentTimezone })}
             </p>
           </div>
 
@@ -243,6 +243,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               currentChart={currentChart}
               aspects={aspects}
               panchang={panchang}
+              timezone={currentTimezone}
             />
           </Suspense>
         )}
