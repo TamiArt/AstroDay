@@ -18,6 +18,7 @@ import { PartnerCompatibility } from './PartnerCompatibility';
 interface NatalChartDetailedProps {
   natalChart: NatalChartType;
   profile: UserProfile;
+  currentMoment: Date;
 }
 
 type TabType = 'overview' | 'analysis' | 'life' | 'compatibility' | 'aspects' | 'houses' | 'dasha' | 'transits' | 'forecast' | 'divisional';
@@ -83,7 +84,7 @@ function NatalChartTimeRequired() {
   );
 }
 
-export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedProps) {
+export function NatalChartDetailed({ natalChart, profile, currentMoment }: NatalChartDetailedProps) {
   const [selectedTab, setSelectedTab] = useState<TabType>('overview');
   const currentTimezone = profile.currentLocation?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || profile.timezone;
 
@@ -108,7 +109,7 @@ export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedPr
       case 'dasha':
         return <NatalDashaTab natalChart={natalChart} timezone={currentTimezone} />;
       case 'transits':
-        return <NatalTransitsTab natalChart={natalChart} timezone={currentTimezone} />;
+        return <NatalTransitsTab natalChart={natalChart} timezone={currentTimezone} moment={currentMoment} />;
       case 'forecast':
         return <NatalForecastTab natalChart={natalChart} timezone={currentTimezone} />;
       case 'divisional':
