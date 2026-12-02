@@ -18,7 +18,7 @@ export function TopRecommendations({ personalRecommendation }: TopRecommendation
         <p className="mt-1 text-sm opacity-65">Выберите то, что подходит вашим планам и обстоятельствам.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="space-y-3">
         <div className="flex items-start gap-3 rounded-2xl border border-green-500/30 bg-green-500/10 p-4">
           <Check className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
