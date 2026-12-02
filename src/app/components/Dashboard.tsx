@@ -107,7 +107,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
 
   const handleMoodSelect = (mood: number) => {
     try {
-      saveDailyFeedback({ date: formatDateKey(currentDate), mood });
+      saveDailyFeedback({ date: formatDateKey(currentDate, currentTimezone), mood });
       setDailyMood(mood);
     } catch (storageError) {
       const message = storageError instanceof Error ? storageError.message : 'Не удалось сохранить настроение.';
