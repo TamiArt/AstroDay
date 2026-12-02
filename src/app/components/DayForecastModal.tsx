@@ -3,6 +3,7 @@ import { X, AlertCircle, Check, Clock, Sparkles } from 'lucide-react';
 import { DayForecast } from '../utils/indexedDB';
 import { buildSmartDayPlan, compareSmartPeriods } from '../utils/smartCalendar';
 import { UserProfile } from '../utils/storage';
+import { getForecastTimezone } from '../utils/forecastCalculations';
 
 interface DayForecastModalProps {
   date: Date;
@@ -44,6 +45,7 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
               <div>
                 <h2 className="mb-1">
                   {date.toLocaleDateString('ru-RU', {
+                    timeZone: getForecastTimezone(profile),
                     weekday: 'long',
                     day: 'numeric',
                     month: 'long',
