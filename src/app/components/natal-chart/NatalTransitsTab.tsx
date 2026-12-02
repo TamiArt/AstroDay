@@ -5,7 +5,7 @@ import { analyzeTransits, type TransitAnalysisReport, type TransitLifeArea, type
 import { GlassCard } from '../common/GlassCard';
 import { TermTooltip } from '../common/TermTooltip';
 
-interface NatalTransitsTabProps { natalChart: NatalChartType; timezone: string; }
+interface NatalTransitsTabProps { natalChart: NatalChartType; timezone: string; moment: Date; }
 const formatDate = (date: Date, timezone: string) => date.toLocaleString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: timezone });
 const PLANETS: Record<string, string> = { Sun: 'Солнце', Moon: 'Луна', Mars: 'Марс', Mercury: 'Меркурий', Jupiter: 'Юпитер', Venus: 'Венера', Saturn: 'Сатурн', Rahu: 'Раху', Ketu: 'Кету' };
 const PLANET_MEANINGS: Record<string, string> = {
@@ -136,11 +136,11 @@ function TransitReport({ report }: { report: TransitAnalysisReport }) {
   </div>;
 }
 
-export function NatalTransitsTab({ natalChart, timezone }: NatalTransitsTabProps) {
+export function NatalTransitsTab({ natalChart, timezone, moment }: NatalTransitsTabProps) {
   const report = useMemo(() => {
-    try { return { data: analyzeTransits(natalChart), error: null }; }
+    try { return { data: analyzeTransits(natalChart, moment), error: null }; }
     catch (error) { return { data: null, error: error instanceof Error ? error.message : 'Не удалось рассчитать транзиты' }; }
-  }, [natalChart]);
+  }, [natalChart, moment]);
   return <div className="space-y-5">
     <GlassCard><div className="flex items-start gap-3"><div className="rounded-xl bg-indigo-100 p-3"><Orbit className="h-6 w-6 text-indigo-700"/></div><div><h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">Транзиты и натальная карта <TermTooltip term="transit" /></h2><p className="mt-1 text-sm text-gray-600">Положение планет на {formatDate(report.data?.moment ?? new Date(), timezone)}. Здесь показано, какие темы натальной карты символически затрагиваются движением планет на выбранный момент.</p></div></div></GlassCard>
     {report.error ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{report.error}</div> : report.data && <TransitReport report={report.data}/>}
