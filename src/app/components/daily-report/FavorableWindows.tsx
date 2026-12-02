@@ -17,6 +17,7 @@ export function FavorableWindows({ planetaryHour, windows }: FavorableWindowsPro
 
       <div className="space-y-3">
         {!hasReliableHour && visibleWindows.length === 0 && <p className="rounded-xl border border-border p-4 text-sm opacity-75">Местное время планетарных часов пока не рассчитано. Укажите текущее местоположение и часовой пояс — приложение не будет подставлять место рождения.</p>}
+        {hasReliableHour && visibleWindows.length === 0 && <p className="rounded-xl border border-border p-4 text-sm opacity-75">Для этого дня не найдено подходящих традиционных временных окон.</p>}
         {visibleWindows.map((window, index) => (
           <div key={window} className="p-4 rounded-2xl border border-border">
             <div className="flex items-center justify-between mb-2">
