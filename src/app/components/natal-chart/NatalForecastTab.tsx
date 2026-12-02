@@ -83,11 +83,11 @@ export function NatalForecastTab({ natalChart, timezone }: NatalForecastTabProps
     } catch (cause) {
       return { error: cause instanceof Error ? cause.message : 'Не удалось рассчитать единый прогноз' };
     }
-  }, [natalChart, startValue, endValue, stepHours, calculationKey, isCalculated]);
+  }, [natalChart, startValue, endValue, stepHours, calculationKey, isCalculated, timezone]);
   const selected = report && !('error' in report) ? report.areas.find((area) => area.id === selectedArea) : null;
   const runCalculation = () => {
     setError('');
-    if (!startValue || !endValue || parseInputDate(endValue) <= parseInputDate(startValue)) {
+    if (!startValue || !endValue || parseInputDate(endValue, timezone) <= parseInputDate(startValue, timezone)) {
       setError('Укажите корректные даты: окончание должно быть позже начала.');
       return;
     }
