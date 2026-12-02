@@ -7,7 +7,6 @@ import { ErrorDisplay } from './common/ErrorDisplay';
 import { LoadingSpinner } from './common/LoadingSpinner';
 import { GlassCard } from './common/GlassCard';
 import { LocationBadge } from './LocationBadge';
-import { LocationFallbackWarning } from './LocationFallbackWarning';
 import { initDB, cleanupOldForecasts } from '../utils/indexedDB';
 import { precalculateForecasts } from '../utils/forecastCalculations';
 import { formatDateKey } from '../utils/dateUtils';
@@ -168,7 +167,8 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
 
   const currentLat = profile.currentLocation?.latitude ?? profile.latitude;
   const currentLon = profile.currentLocation?.longitude ?? profile.longitude;
-  const currentTimezone = profile.currentLocation?.timezone ?? profile.timezone;
+  const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const currentTimezone = profile.currentLocation?.timezone ?? (deviceTimezone || profile.timezone);
 
   return (
     <div className="min-h-screen pb-20">
@@ -265,14 +265,6 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               )}
             </div>
           </GlassCard>
-        )}
-
-        {/* [ДОБАВЛЕНО] Предупреждение о фолбэке на место рождения */}
-        {selectedView === 'overview' && !profile.currentLocation && (
-          <LocationFallbackWarning
-            birthPlace={profile.birthPlace}
-            onSetLocation={() => setSelectedView('settings')}
-          />
         )}
 
         {selectedView === 'overview' && (
