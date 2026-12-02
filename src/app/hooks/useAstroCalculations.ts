@@ -89,7 +89,9 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
       if (!hasCurrentLocation) {
         warnings.push('Текущее местоположение не задано. Лунные показатели рассчитаны на текущий момент, день недели — по часовому поясу устройства. Планетарные часы и точные местные временные окна пока не показываются. Укажите, где вы сейчас находитесь.');
       } else if (profile.currentLocation?.timezoneAccuracy === 'estimated-longitude') {
-        warnings.push('Часовой пояс текущего места определён приблизительно. Проверьте его в настройках местоположения: от него зависит местное время и планетарные часы.');
+        warnings.push('Часовой пояс текущего места оценён по долготе. Проверьте его в настройках: от него зависят местное время и планетарные часы.');
+      } else if (profile.currentLocation?.timezoneAccuracy === 'matched-region') {
+        warnings.push('Часовой пояс текущего места выбран по примерной региональной зоне. Проверьте его, если вы находитесь рядом с границей часовых зон.');
       }
 
       if (!isValidCoordinates(currentLat, currentLon)) {
