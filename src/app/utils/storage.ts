@@ -39,7 +39,7 @@ export interface UserProfile {
   longitude: number;
   timezone: string;
   timeUncertainty?: number;
-  timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual';
+  timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual' | 'device';
   currentLocation?: {
     place: string;
     latitude: number;
@@ -655,7 +655,7 @@ function validateArchiveData(value: Record<string, unknown>): UserArchiveData | 
 }
 
 function isTimezoneAccuracy(value: unknown): value is NonNullable<UserProfile['timezoneAccuracy']> {
-  return value === 'matched-region' || value === 'estimated-longitude' || value === 'manual';
+  return value === 'matched-region' || value === 'estimated-longitude' || value === 'manual' || value === 'device';
 }
 
 function readString(source: Record<string, unknown>, key: string): string | null {
