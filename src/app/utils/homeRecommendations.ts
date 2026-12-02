@@ -250,17 +250,17 @@ export function getHomePersonalizedRecommendations(
   natalChart: NatalChart,
   date: Date,
   panchang: PanchangData,
-  planetaryHour: string
+  planetaryHour: string | null
 ): HomePersonalizedResult {
   const moonNakshatra = Math.floor(natalChart.planets.Moon.siderealLon / (360 / 27));
   const dasha = calculateDasha(natalChart.date, moonNakshatra, date, natalChart.planets.Moon.siderealLon);
   const antardasha = getCurrentAntardasha(dasha, date);
   const dashaZoneId = DASHAS_TO_ZONES[dasha.planet] ?? 'center';
-  const hourZoneId = PLANETARY_HOUR_ZONES[planetaryHour] ?? 'center';
+  const hourZoneId = planetaryHour ? PLANETARY_HOUR_ZONES[planetaryHour] : undefined;
 
   const emphasis = new Set<string>();
   emphasis.add(dashaZoneId);
-  emphasis.add(hourZoneId);
+  if (hourZoneId) emphasis.add(hourZoneId);
   if (antardasha) {
     const antZone = DASHAS_TO_ZONES[antardasha.planet];
     if (antZone) emphasis.add(antZone);
@@ -277,9 +277,9 @@ export function getHomePersonalizedRecommendations(
         ? 'Экадаши поддерживает духовные практики и гармонизацию пространства.'
         : `Сегодня ${panchang.tithi.name.toLowerCase()} — действуйте мягко и наблюдайте за изменениями.`;
 
-  const planetaryHourNote = PLANETARY_HOUR_ZONES[planetaryHour]
-    ? `Сейчас час ${planetaryHour}. Это хорошее время для активации зоны ${PLANETARY_HOUR_ZONES[planetaryHour]} — особенно полезны легкие изменения.`
-    : `Сейчас час ${planetaryHour}. Используйте энергию дня для гармонизации дома.`;
+  const planetaryHourNote = planetaryHour && PLANETARY_HOUR_ZONES[planetaryHour]
+    ? `Сейчас час ${planetaryHour}. В традиции его символически связывают с зоной ${PLANETARY_HOUR_ZONES[planetaryHour]} — можно уделить ей внимание.`
+    : 'Местный планетарный час не рассчитан: укажите текущее местоположение, чтобы не использовать условное значение.';
 
   const primaryNote = `В настоящий момент длительная Даша ${getPlanetName(dasha.planet)}${antardasha ? ` в под-периоде ${getPlanetName(antardasha.planet)}` : ''}. Это усиливает ${findZone(dashaZoneId)?.focus || 'важные зоны'} в доме.${weakPlanets.length > 0 ? ` Слабые планеты: ${weakPlanets.join(', ')} — обратите особое внимание на их зоны.` : ''}`;
 
