@@ -50,7 +50,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
     ? '(выбран вручную)'
     : timezoneAccuracy === 'estimated-longitude'
       ? '(приблизительно по долготе)'
-      : '(по региону)';
+      : '(примерно по региону — проверьте)';
   const visibleError = error || searchError;
 
   const clearDraft = () => {
