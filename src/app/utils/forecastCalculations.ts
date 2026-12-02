@@ -9,13 +9,14 @@ import { UserProfile } from './storage';
 import { DayForecast, saveForecast, getForecast } from './indexedDB';
 import { formatDateKey } from './dateUtils';
 import { createDateInTimezone } from './timezones';
+import { isValidIanaTimezone } from './locationValidation';
 
-export const FORECAST_CALC_VERSION = 'personalized-v5';
+export const FORECAST_CALC_VERSION = 'personalized-v6';
 
 interface ForecastCalculationContext {
   natalChart: NatalChart;
-  currentLat: number;
-  currentLon: number;
+  currentLat: number | null;
+  currentLon: number | null;
   currentTimezone: string;
 }
 
@@ -25,8 +26,16 @@ function stableHash(value: string): string {
   return Math.abs(hash).toString(36);
 }
 
+export function getForecastTimezone(profile: UserProfile): string {
+  const savedTimezone = profile.currentLocation?.timezone;
+  if (savedTimezone && isValidIanaTimezone(savedTimezone)) return savedTimezone;
+  const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return isValidIanaTimezone(deviceTimezone) ? deviceTimezone : 'UTC';
+}
+
 export function getForecastProfileKey(profile: UserProfile): string {
   return stableHash(JSON.stringify({
+    currentTimezone: getForecastTimezone(profile),
     birthDate: profile.birthDate,
     birthTime: profile.birthTime,
     birthPlace: profile.birthPlace,
@@ -46,9 +55,9 @@ export function getForecastProfileKey(profile: UserProfile): string {
 }
 
 function prepareForecastContext(profile: UserProfile): ForecastCalculationContext {
-  const currentLat = profile.currentLocation?.latitude ?? profile.latitude;
-  const currentLon = profile.currentLocation?.longitude ?? profile.longitude;
-  const currentTimezone = profile.currentLocation?.timezone ?? profile.timezone;
+  const currentLat = profile.currentLocation?.latitude ?? null;
+  const currentLon = profile.currentLocation?.longitude ?? null;
+  const currentTimezone = getForecastTimezone(profile);
   const birthMoment = createDateInTimezone(profile.birthDate, profile.birthTime, profile.timezone);
   return { natalChart: calculateNatalChart(birthMoment, profile.latitude, profile.longitude), currentLat, currentLon, currentTimezone };
 }
@@ -58,10 +67,17 @@ export async function calculateDayForecast(date: Date, profile: UserProfile, pre
   const { natalChart, currentLat, currentLon, currentTimezone } = context;
   const dateKey = formatDateKey(date, currentTimezone);
   const forecastMoment = createDateInTimezone(dateKey, '12:00', currentTimezone);
-  const transitChart = calculateNatalChart(forecastMoment, currentLat, currentLon);
+  // Transit longitudes are geocentric; without a current location do not reuse birth coordinates.
+  // Zero coordinates are only a neutral calculation anchor here; local angles and timing are not displayed.
+  const transitChart = calculateNatalChart(forecastMoment, currentLat ?? 0, currentLon ?? 0);
   const aspects = calculateTransitAspects(natalChart, transitChart);
   const panchang = calculatePanchang(forecastMoment, { timezone: currentTimezone });
-  const planetaryHour = calculatePlanetaryHour(forecastMoment, currentLat, currentLon, currentTimezone);
+  const hasCurrentLocation = currentLat !== null && currentLon !== null;
+  let planetaryHour = null;
+  if (hasCurrentLocation) {
+    const calculatedHour = calculatePlanetaryHour(forecastMoment, currentLat, currentLon, currentTimezone);
+    if (!calculatedHour.isFallback) planetaryHour = calculatedHour;
+  }
   const personalRecommendation = generatePersonalRecommendations({ profile, date: forecastMoment, natalChart, currentChart: transitChart, aspects, panchang, planetaryHour });
   const energyLevel = personalRecommendation.energyLevel;
   const color = getEnergyColor(energyLevel);
@@ -74,8 +90,10 @@ export async function calculateDayForecast(date: Date, profile: UserProfile, pre
   else if (energyLevel < 40) icon = '🌙';
   let warning: string | undefined;
   if (['Атиганда', 'Шула', 'Ганда', 'Вьягхата', 'Вьятипата', 'Вайдхрити'].includes(panchang.yoga.name)) warning = `${panchang.yoga.name} — будьте осторожны`;
-  const favorableHours = calculateFavorableTimeWindows(forecastMoment, currentLat, currentLon, currentTimezone).map(window => `${window.label} — ${window.planet}`);
-  return { date: dateKey, profileKey: getForecastProfileKey(profile), calcVersion: FORECAST_CALC_VERSION, energyLevel, moonSign: transitChart.planets.Moon.signName, tithi: panchang.tithi.name, yoga: panchang.yoga.name, planetaryHour: `${planetaryHour.planet}: ${planetaryHour.isDaytime ? 'дневной' : 'ночной'} час`, topRecommendation: personalRecommendation.mainRecommendation, avoidRecommendation: personalRecommendation.avoidRecommendation, reasoning: personalRecommendation.reasoning, bestAreas: personalRecommendation.bestAreas, microUpaya: personalRecommendation.microUpaya.title, precisionNotes: personalRecommendation.precision.notes, warning, favorableHours, color, icon, label, timestamp: Date.now() };
+  const favorableHours = hasCurrentLocation && planetaryHour
+    ? calculateFavorableTimeWindows(forecastMoment, currentLat, currentLon, currentTimezone).map(window => `${window.label} — ${window.planet}`)
+    : [];
+  return { date: dateKey, profileKey: getForecastProfileKey(profile), calcVersion: FORECAST_CALC_VERSION, energyLevel, moonSign: transitChart.planets.Moon.signName, tithi: panchang.tithi.name, yoga: panchang.yoga.name, planetaryHour: planetaryHour ? `${planetaryHour.planet}: ${planetaryHour.isDaytime ? 'дневной' : 'ночной'} час` : 'Не рассчитан — укажите текущее местоположение', topRecommendation: personalRecommendation.mainRecommendation, avoidRecommendation: personalRecommendation.avoidRecommendation, reasoning: personalRecommendation.reasoning, bestAreas: personalRecommendation.bestAreas, microUpaya: personalRecommendation.microUpaya.title, precisionNotes: [...personalRecommendation.precision.notes, ...(!hasCurrentLocation ? ['Текущее местоположение не задано: местные планетарные часы и временные окна не рассчитываются.'] : [])], warning, favorableHours, color, icon, label, timestamp: Date.now() };
 }
 
 export async function precalculateForecasts(
