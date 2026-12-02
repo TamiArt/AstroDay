@@ -85,6 +85,7 @@ function NatalChartTimeRequired() {
 
 export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedProps) {
   const [selectedTab, setSelectedTab] = useState<TabType>('overview');
+  const currentTimezone = profile.currentLocation?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || profile.timezone;
 
   if (!natalChart.houses || natalChart.houses.length === 0) {
     return <NatalChartTimeRequired />;
@@ -105,11 +106,11 @@ export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedPr
       case 'houses':
         return <NatalHousesTab natalChart={natalChart} />;
       case 'dasha':
-        return <NatalDashaTab natalChart={natalChart} />;
+        return <NatalDashaTab natalChart={natalChart} timezone={currentTimezone} />;
       case 'transits':
-        return <NatalTransitsTab natalChart={natalChart} />;
+        return <NatalTransitsTab natalChart={natalChart} timezone={currentTimezone} />;
       case 'forecast':
-        return <NatalForecastTab natalChart={natalChart} />;
+        return <NatalForecastTab natalChart={natalChart} timezone={currentTimezone} />;
       case 'divisional':
         return <DivisionalChartsTab natalChart={natalChart} />;
       default:
