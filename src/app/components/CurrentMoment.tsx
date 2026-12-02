@@ -197,8 +197,8 @@ export function CurrentMoment({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl" style={{ background: 'var(--secondary)', border: '1px solid var(--border)' }}>
-          <h4 className="mb-3">Почему это персонально для вас</h4>
+        <details className="rounded-2xl border border-border p-5">
+          <summary className="cursor-pointer font-semibold">Почему это персонально для вас</summary>
           <ul className="space-y-2 opacity-80">
             {personalRecommendation.reasoning.slice(0, 4).map((reason) => (
               <li key={reason}>• {reason}</li>
@@ -211,7 +211,7 @@ export function CurrentMoment({
               ))}
             </div>
           )}
-        </div>
+        </details>
         </>
         )}
         {/* Current Nakshatra */}
