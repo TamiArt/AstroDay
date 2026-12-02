@@ -85,6 +85,7 @@ export function NatalChartWheel({
 
           return (
             <g key={`sign-${i}`}>
+              <title>{SIGN_NAMES_RU[['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'][i]]} — знак зодиака.</title>
               {/* Линии между знаками */}
               <line
                 x1={centerX}
