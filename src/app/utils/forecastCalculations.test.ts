@@ -68,5 +68,5 @@ console.log('forecastCalculations tests passed');
 const locationFreeForecast = await calculateDayForecast(new Date('2026-12-02T18:00:00.000Z'), baseProfile);
 assert.match(locationFreeForecast.planetaryHour, /Не рассчитан/);
 assert.equal(locationFreeForecast.favorableHours.length, 0, 'No local time windows without current coordinates');
-assert.ok(locationFreeForecast.precisionNotes.some((note) => note.includes('Текущее местоположение не задано')));
+assert.ok(locationFreeForecast.precisionNotes?.some((note) => note.includes('Текущее местоположение не задано')));
 console.log('location-free forecast tests passed');
