@@ -1,6 +1,6 @@
 // [РЕФАКТОРИНГ] Использован хук useAstroCalculations и переиспользуемые компоненты
 import { lazy, Suspense, useEffect, useState, type ChangeEvent } from 'react';
-import { Heart, Info, Download, Trash2, Sparkles, Upload } from 'lucide-react';
+import { Heart, Info, Download, Trash2, Sparkles, Upload, ChevronUp } from 'lucide-react';
 import { UserProfile, exportData, restoreUserArchive, saveDailyFeedback } from '../utils/storage';
 import { useAstroCalculations } from '../hooks/useAstroCalculations';
 import { ErrorDisplay } from './common/ErrorDisplay';
@@ -34,8 +34,8 @@ interface DashboardProps {
 type DashboardView = 'dayoverview' | 'overview' | 'home' | 'panchang' | 'natalchart' | 'remedies' | 'calendar' | 'now' | 'settings' | 'palmistry';
 
 const NAV_ITEMS: Array<{ id: DashboardView; label: string }> = [
-  { id: 'overview', label: 'Сегодня' },
   { id: 'dayoverview', label: 'Обзор дня' },
+  { id: 'overview', label: 'Сегодня' },
   { id: 'home', label: 'Дом' },
   { id: 'panchang', label: 'Панчанг' },
   { id: 'natalchart', label: 'Натальная карта' },
@@ -55,7 +55,7 @@ function ViewFallback() {
 }
 
 export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps) {
-  const [selectedView, setSelectedView] = useState<DashboardView>('overview');
+  const [selectedView, setSelectedView] = useState<DashboardView>('dayoverview');
   const [showDeepDive, setShowDeepDive] = useState(false);
   const [dailyMood, setDailyMood] = useState<number | null>(null);
   const [isPrecalculating, setIsPrecalculating] = useState(false);
@@ -523,6 +523,15 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
           />
         </Suspense>
       )}
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="Наверх страницы"
+        title="Наверх"
+        className="fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <ChevronUp className="h-5 w-5" />
+      </button>
     </div>
   );
 }
