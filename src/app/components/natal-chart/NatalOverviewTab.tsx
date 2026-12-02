@@ -184,8 +184,9 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
 
 
 
-      <GlassCard>
-        <h3 className="text-lg font-semibold text-gray-900">Как работает управитель дома?</h3>
+      <details className="rounded-2xl border border-gray-200 bg-white/80 p-4">
+        <summary className="cursor-pointer font-semibold text-gray-900">Как работает управитель дома?</summary>
+        <div className="mt-3">
         <p className="mt-1 text-sm leading-relaxed text-gray-600">
           У каждого знака есть планета-управитель. Если знак стоит в определённом доме,
           его управитель связывает темы этого дома со своим положением в карте.
@@ -207,7 +208,8 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
             </p>
           </div>
         )}
-      </GlassCard>
+        </div>
+      </details>
 
       <GlassCard>
         <h3 className="text-lg font-semibold text-gray-900">Мои планеты</h3>
@@ -281,8 +283,9 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
         </details>
       </GlassCard>
 
-      <GlassCard>
-        <h3 className="text-lg font-semibold text-gray-900">Точность расчётов и принципы интерпретации</h3>
+      <details className="rounded-2xl border border-gray-200 bg-white/80 p-4">
+        <summary className="cursor-pointer font-semibold text-gray-900">Точность расчётов и принципы интерпретации</summary>
+        <div className="mt-3">
         <p className="mt-2 text-sm leading-relaxed text-gray-700">
           Расчёт использует сидерический зодиак, айанамшу Лахири и систему домов Whole Sign
           (целые знаки): знак Асцендента считается 1-м домом, следующий знак — 2-м и так далее.
@@ -299,7 +302,8 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
             {facts.dataQuality.warnings.map((warning) => <li key={warning}>{warning}</li>)}
           </ul>
         )}
-      </GlassCard>
+        </div>
+      </details>
     </div>
   );
 }
