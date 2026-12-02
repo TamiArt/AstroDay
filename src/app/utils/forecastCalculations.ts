@@ -1,7 +1,7 @@
 // [УТИЛИТА] Расчёт астрологических прогнозов для календаря
 import { calculateNatalChart, NatalChart } from './astrology';
 import { calculateTransitAspects } from './aspectCalculations';
-import { calculateFavorableTimeWindows, calculatePlanetaryHour } from './planetaryHours';
+import { calculateFavorableTimeWindows, calculatePlanetaryHour, type PlanetaryHourInfo } from './planetaryHours';
 import { calculatePanchang } from './panchang';
 import { getEnergyColor, getEnergyLabel } from './energyUtils';
 import { generatePersonalRecommendations } from './personalRecommendations';
@@ -73,7 +73,7 @@ export async function calculateDayForecast(date: Date, profile: UserProfile, pre
   const aspects = calculateTransitAspects(natalChart, transitChart);
   const panchang = calculatePanchang(forecastMoment, { timezone: currentTimezone });
   const hasCurrentLocation = currentLat !== null && currentLon !== null;
-  let planetaryHour = null;
+  let planetaryHour: PlanetaryHourInfo | null = null;
   if (hasCurrentLocation) {
     const calculatedHour = calculatePlanetaryHour(forecastMoment, currentLat, currentLon, currentTimezone);
     if (!calculatedHour.isFallback) planetaryHour = calculatedHour;
@@ -90,10 +90,11 @@ export async function calculateDayForecast(date: Date, profile: UserProfile, pre
   else if (energyLevel < 40) icon = '🌙';
   let warning: string | undefined;
   if (['Атиганда', 'Шула', 'Ганда', 'Вьягхата', 'Вьятипата', 'Вайдхрити'].includes(panchang.yoga.name)) warning = `${panchang.yoga.name} — будьте осторожны`;
-  const favorableHours = hasCurrentLocation && planetaryHour
+  const localTimingAvailable = hasCurrentLocation && planetaryHour !== null;
+  const favorableHours = localTimingAvailable
     ? calculateFavorableTimeWindows(forecastMoment, currentLat, currentLon, currentTimezone).map(window => `${window.label} — ${window.planet}`)
     : [];
-  return { date: dateKey, profileKey: getForecastProfileKey(profile), calcVersion: FORECAST_CALC_VERSION, energyLevel, moonSign: transitChart.planets.Moon.signName, tithi: panchang.tithi.name, yoga: panchang.yoga.name, planetaryHour: planetaryHour ? `${planetaryHour.planet}: ${planetaryHour.isDaytime ? 'дневной' : 'ночной'} час` : 'Не рассчитан — укажите текущее местоположение', topRecommendation: personalRecommendation.mainRecommendation, avoidRecommendation: personalRecommendation.avoidRecommendation, reasoning: personalRecommendation.reasoning, bestAreas: personalRecommendation.bestAreas, microUpaya: personalRecommendation.microUpaya.title, precisionNotes: [...personalRecommendation.precision.notes, ...(!hasCurrentLocation ? ['Текущее местоположение не задано: местные планетарные часы и временные окна не рассчитываются.'] : [])], warning, favorableHours, color, icon, label, timestamp: Date.now() };
+  return { date: dateKey, profileKey: getForecastProfileKey(profile), calcVersion: FORECAST_CALC_VERSION, energyLevel, moonSign: transitChart.planets.Moon.signName, tithi: panchang.tithi.name, yoga: panchang.yoga.name, planetaryHour: planetaryHour ? `${planetaryHour.planet}: ${planetaryHour.isDaytime ? 'дневной' : 'ночной'} час` : 'Не рассчитан — укажите текущее местоположение', topRecommendation: personalRecommendation.mainRecommendation, avoidRecommendation: personalRecommendation.avoidRecommendation, reasoning: personalRecommendation.reasoning, bestAreas: personalRecommendation.bestAreas, microUpaya: personalRecommendation.microUpaya.title, precisionNotes: [...personalRecommendation.precision.notes, ...(!hasCurrentLocation ? ['Текущее местоположение не задано: местные планетарные часы и временные окна не рассчитываются.'] : !localTimingAvailable ? ['Для этой даты не удалось надёжно определить восход и закат: местные планетарные часы и временные окна скрыты.'] : [])], warning, favorableHours, color, icon, label, timestamp: Date.now() };
 }
 
 export async function precalculateForecasts(
