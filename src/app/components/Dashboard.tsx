@@ -66,6 +66,12 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
 
   const currentDate = new Date();
 
+  useEffect(() => {
+    const openReference = () => setSelectedView('reference');
+    window.addEventListener('astroday:open-reference', openReference);
+    return () => window.removeEventListener('astroday:open-reference', openReference);
+  }, []);
+
   // [ДОБАВЛЕНО] Инициализация IndexedDB и предвычисление прогнозов при старте
   useEffect(() => {
     const initializeForecasts = async () => {
