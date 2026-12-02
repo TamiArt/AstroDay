@@ -147,7 +147,15 @@ export function CurrentMoment({
       </div>
 
       <div className="space-y-6">
-        {/* Planetary Hour */}
+        {planetaryHour.isFallback ? (
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+            <h4 className="font-semibold">Местное время сейчас</h4>
+            <p className="mt-2 text-sm leading-relaxed">
+              Для этой местности не удалось надёжно определить восход и закат. Поэтому планетарный час и рекомендации по его основе не показываются.
+              Остальные астрологические показатели рассчитаны отдельно.
+            </p>
+          </div>
+        ) : (
         <div>
           <div
             className="p-5 rounded-2xl mb-3"
@@ -195,11 +203,6 @@ export function CurrentMoment({
               <li key={reason}>• {reason}</li>
             ))}
           </ul>
-          {planetaryHour.isFallback && (
-            <p className="mt-3 text-sm opacity-60">
-              Для этой широты восход/закат не найден, поэтому планетарные часы рассчитаны по равным гражданским интервалам.
-            </p>
-          )}
           {personalRecommendation.precision.level !== 'high' && (
             <div className="mt-3 text-sm opacity-70">
               {personalRecommendation.precision.notes.slice(0, 2).map((note) => (
@@ -209,6 +212,7 @@ export function CurrentMoment({
           )}
         </div>
 
+        )}
         {/* Current Nakshatra */}
         <div
           className="p-5 rounded-2xl"
@@ -223,7 +227,7 @@ export function CurrentMoment({
           </div>
           <p className="opacity-80 leading-relaxed">
             Управитель: {nakshatra?.lord}. Божество: {nakshatra?.deity}.
-            Это влияет на эмоциональный фон и интуицию прямо сейчас.
+            В традиции Джйотиш эту накшатру символически связывают с эмоциональным фоном и способом воспринимать происходящее.
           </p>
         </div>
       </div>
