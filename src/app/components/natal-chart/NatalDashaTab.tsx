@@ -4,8 +4,8 @@ import { analyzeVimshottariDasha, type DashaLayerAnalysis, type DashaVargaEviden
 import { GlassCard } from '../common/GlassCard';
 import { TermTooltip } from '../common/TermTooltip';
 
-interface NatalDashaTabProps { natalChart: NatalChartType; }
-const formatDate = (date: Date) => date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+interface NatalDashaTabProps { natalChart: NatalChartType; timezone: string; }
+const formatDate = (date: Date, timezone: string) => date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric', timeZone: timezone });
 const layerNames = { mahadasha: 'Махадаша', antardasha: 'Антардаша', pratyantardasha: 'Пратьянтардаша' };
 const PLANET_NAMES_RU: Record<string, string> = { Sun: 'Солнце', Moon: 'Луна', Mars: 'Марс', Mercury: 'Меркурий', Jupiter: 'Юпитер', Venus: 'Венера', Saturn: 'Сатурн', Rahu: 'Раху', Ketu: 'Кету' };
 
@@ -126,7 +126,7 @@ function PeriodCard({ analysis, active = false }: { analysis: DashaLayerAnalysis
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-gray-900">{analysis.profile.planetName} · {layerNames[analysis.layer]}{active ? ' · действует сейчас' : ''}</p>
-          <p className="mt-1 text-xs text-gray-600">{formatDate(analysis.startDate)} — {formatDate(analysis.endDate)}</p>
+          <p className="mt-1 text-xs text-gray-600">{formatDate(analysis.startDate, timezone)} — {formatDate(analysis.endDate, timezone)}</p>
         </div>
         <ChevronDown className="h-4 w-4 text-gray-500" />
       </summary>
@@ -135,7 +135,7 @@ function PeriodCard({ analysis, active = false }: { analysis: DashaLayerAnalysis
   );
 }
 
-export function NatalDashaTab({ natalChart }: NatalDashaTabProps) {
+export function NatalDashaTab({ natalChart, timezone }: NatalDashaTabProps) {
   const report = analyzeVimshottariDasha(natalChart);
   const current = report.current;
   const now = new Date();
@@ -162,12 +162,12 @@ export function NatalDashaTab({ natalChart }: NatalDashaTabProps) {
         <div className="mt-4">
           <div className="flex justify-between text-xs text-gray-600"><span>Ход Махадаши</span><span>{Math.round(progress)}%</span></div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-purple-600" style={{ width: `${progress}%` }} /></div>
-          <p className="mt-2 text-xs text-gray-600">{formatDate(current.mahadasha.startDate)} — {formatDate(current.mahadasha.endDate)}</p>
+          <p className="mt-2 text-xs text-gray-600">{formatDate(current.mahadasha.startDate, timezone)} — {formatDate(current.mahadasha.endDate, timezone)}</p>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <div className="rounded-lg border border-purple-200 bg-purple-50 p-3"><p className="text-xs font-semibold text-purple-800">Махадаша</p><p className="mt-1 font-bold text-gray-900">{current.mahadasha.profile.planetName}</p><p className="text-xs text-gray-600">{formatDate(current.mahadasha.startDate)} — {formatDate(current.mahadasha.endDate)}</p></div>
-          <div className="rounded-lg border border-pink-200 bg-pink-50 p-3"><p className="text-xs font-semibold text-pink-800">Антардаша</p><p className="mt-1 font-bold text-gray-900">{current.antardasha?.profile.planetName ?? 'Нет данных'}</p><p className="text-xs text-gray-600">{current.antardasha ? `${formatDate(current.antardasha.startDate)} — ${formatDate(current.antardasha.endDate)}` : '—'}</p></div>
-          <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3"><p className="text-xs font-semibold text-indigo-800">Пратьянтардаша</p><p className="mt-1 font-bold text-gray-900">{current.pratyantardasha?.profile.planetName ?? 'Нет данных'}</p><p className="text-xs text-gray-600">{current.pratyantardasha ? `${formatDate(current.pratyantardasha.startDate)} — ${formatDate(current.pratyantardasha.endDate)}` : '—'}</p></div>
+          <div className="rounded-lg border border-purple-200 bg-purple-50 p-3"><p className="text-xs font-semibold text-purple-800">Махадаша</p><p className="mt-1 font-bold text-gray-900">{current.mahadasha.profile.planetName}</p><p className="text-xs text-gray-600">{formatDate(current.mahadasha.startDate, timezone)} — {formatDate(current.mahadasha.endDate, timezone)}</p></div>
+          <div className="rounded-lg border border-pink-200 bg-pink-50 p-3"><p className="text-xs font-semibold text-pink-800">Антардаша</p><p className="mt-1 font-bold text-gray-900">{current.antardasha?.profile.planetName ?? 'Нет данных'}</p><p className="text-xs text-gray-600">{current.antardasha ? `${formatDate(current.antardasha.startDate, timezone)} — ${formatDate(current.antardasha.endDate, timezone)}` : '—'}</p></div>
+          <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3"><p className="text-xs font-semibold text-indigo-800">Пратьянтардаша</p><p className="mt-1 font-bold text-gray-900">{current.pratyantardasha?.profile.planetName ?? 'Нет данных'}</p><p className="text-xs text-gray-600">{current.pratyantardasha ? `${formatDate(current.pratyantardasha.startDate, timezone)} — ${formatDate(current.pratyantardasha.endDate, timezone)}` : '—'}</p></div>
         </div>
       </GlassCard>
 
