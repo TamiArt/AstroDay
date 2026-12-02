@@ -82,8 +82,10 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
       }
 
       const hasCurrentLocation = Boolean(profile.currentLocation);
-      const currentLat = profile.currentLocation?.latitude ?? profile.latitude;
-      const currentLon = profile.currentLocation?.longitude ?? profile.longitude;
+      // Транзитные геоцентрические долготы не требуют координат наблюдателя.
+      // Не подставляем место рождения для текущей карты: без текущего места её локальные углы не интерпретируются.
+      const currentLat = profile.currentLocation?.latitude ?? 0;
+      const currentLon = profile.currentLocation?.longitude ?? 0;
       const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const currentTimezone = profile.currentLocation?.timezone ?? (isValidIanaTimezone(deviceTimezone) ? deviceTimezone : profile.timezone);
       if (!hasCurrentLocation) {
