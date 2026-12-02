@@ -216,7 +216,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
       {/* Navigation */}
       <div className="max-w-6xl mx-auto px-6 mb-6">
         <div
-          className="inline-flex rounded-2xl p-1 gap-1"
+          className="flex flex-wrap w-fit max-w-full rounded-2xl p-1 gap-1"
           style={{
             background: 'var(--glass-bg)',
             border: '1px solid var(--glass-border)'
@@ -226,7 +226,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
             <button
               key={view.id}
               onClick={() => setSelectedView(view.id)}
-              className={`px-6 py-3 rounded-xl transition-all ${
+              className={`px-4 sm:px-6 py-3 rounded-xl transition-all whitespace-nowrap ${
                 selectedView === view.id
                   ? 'bg-primary text-primary-foreground shadow-lg'
                   : 'hover:bg-secondary/50'
