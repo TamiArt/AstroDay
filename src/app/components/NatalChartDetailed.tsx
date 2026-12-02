@@ -161,14 +161,11 @@ export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedPr
         </p>
       </div>
 
-      <nav aria-label="Разделы натальной карты" className="space-y-4">
+      <nav aria-label="Разделы натальной карты" className="grid gap-3 sm:grid-cols-2">
         {TAB_GROUPS.map((group) => (
-          <section key={group.label} className="space-y-2">
-            <div>
-              <h2 className="text-sm font-semibold text-gray-900">{group.label}</h2>
-              <p className="text-xs text-gray-500">{group.description}</p>
-            </div>
-            <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 snap-x">
+          <section key={group.label} className="rounded-xl border border-gray-200 bg-white/70 p-3">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{group.label}</h2>
+            <div className="flex flex-wrap gap-1.5">
               {group.tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isSelected = selectedTab === tab.id;
@@ -180,13 +177,13 @@ export function NatalChartDetailed({ natalChart, profile }: NatalChartDetailedPr
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedTab(tab.id)}
-                    className={`inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 ${
+                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 ${
                       isSelected
                         ? 'border-purple-700 bg-purple-700 text-white shadow-sm'
                         : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                     }`}
                   >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     {tab.label}
                   </button>
                 );
