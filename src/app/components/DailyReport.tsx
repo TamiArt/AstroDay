@@ -42,9 +42,13 @@ const ASPECT_GUIDANCE: Record<Aspect['type'], string> = {
   special: 'Особая связь в традиции Джйотиш. Воспринимайте её как повод внимательнее отнестись к указанным темам.',
 };
 
+function getBasePlanetName(name: string): string {
+  return name.replace(/^(Transit|Natal)\\s+/i, '');
+}
+
 function describeAspect(aspect: Aspect): string {
-  const first = getPlanetName(aspect.planet1);
-  const second = getPlanetName(aspect.planet2);
+  const first = getPlanetName(getBasePlanetName(aspect.planet1));
+  const second = getPlanetName(getBasePlanetName(aspect.planet2));
   const label = ASPECT_LABELS[aspect.type];
   if (aspect.isTransit || aspect.context === 'transit') {
     return `Транзитный ${first} в ${label} к натальной ${second}.`;
@@ -119,13 +123,13 @@ export function DailyReport({
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-2 rounded-xl bg-background/80 px-3 py-2 text-sm font-semibold">
-                    <span aria-hidden="true">{getPlanetIcon(aspect.planet1)}</span>
-                    {getPlanetName(aspect.planet1)}
+                    <span aria-hidden="true">{getPlanetIcon(getBasePlanetName(aspect.planet1))}</span>
+                    {getPlanetName(getBasePlanetName(aspect.planet1))}
                   </span>
                   <span className="text-lg opacity-45" aria-hidden="true">↔</span>
                   <span className="inline-flex items-center gap-2 rounded-xl bg-background/80 px-3 py-2 text-sm font-semibold">
-                    <span aria-hidden="true">{getPlanetIcon(aspect.planet2)}</span>
-                    {getPlanetName(aspect.planet2)}
+                    <span aria-hidden="true">{getPlanetIcon(getBasePlanetName(aspect.planet2))}</span>
+                    {getPlanetName(getBasePlanetName(aspect.planet2))}
                   </span>
                 </div>
                 <p className="mt-3 text-sm font-medium">{describeAspect(aspect)}</p>
