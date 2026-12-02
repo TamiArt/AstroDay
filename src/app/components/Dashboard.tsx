@@ -299,7 +299,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
 
         {selectedView === 'natalchart' && (
           <Suspense fallback={<ViewFallback />}>
-            <NatalChartDetailed natalChart={natalChart} profile={profile} />
+            <NatalChartDetailed natalChart={natalChart} profile={profile} currentMoment={currentChart.date} />
           </Suspense>
         )}
 
