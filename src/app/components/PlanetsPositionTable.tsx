@@ -137,6 +137,7 @@ export function PlanetsPositionTable({ natalChart }: PlanetsPositionTableProps) 
         Накшатра — один из 27 участков пути Луны; пада — одна из четырёх частей накшатры.
         Градусы показывают точное положение внутри знака. Эти параметры уточняют расчёт, но не являются оценками планеты.
       </p>
+      <button type="button" onClick={() => window.dispatchEvent(new Event('astroday:open-reference'))} className="mt-3 text-sm font-medium text-primary underline underline-offset-4">Открыть справочник планет, знаков и накшатр</button>
     </div>
   );
 }
