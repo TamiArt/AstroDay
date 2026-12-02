@@ -1,7 +1,18 @@
 const CACHE_NAME = 'astroday-shell-v1';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/iconasto192.png', '/iconasto512.png'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
+    try {
+      const response = await fetch('/');
+      if (response.ok) {
+        const html = await response.text();
+        const assets = [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map(match => match[1]);
+        await cache.addAll(assets);
+      }
+    } catch { /* Shell remains available even if asset prefetch is interrupted. */ }
+  })());
   self.skipWaiting();
 });
 self.addEventListener('activate', event => {
