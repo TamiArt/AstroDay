@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, BookOpen, X } from 'lucide-react';
+import { Search, BookOpen } from 'lucide-react';
 import { GlassCard } from './common/GlassCard';
 import { PLANET_DATA } from '../utils/planetUtils';
 
