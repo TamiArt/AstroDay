@@ -129,6 +129,7 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
     const targetKey = formatDateKey(date, timezone);
     if (targetKey === todayKey) return;
     try {
+      const today = createDateInTimezone(todayKey, '12:00', timezone);
       const current = await getOrCalculateForecast(today, profile);
       setComparisonForecast(current);
     } catch {
