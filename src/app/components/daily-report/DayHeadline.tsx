@@ -84,7 +84,7 @@ export function DayHeadline({ tithi, moonSign, energyLevel }: DayHeadlineProps) 
             boxShadow: `0 4px 16px ${energy.color}40`
           }}
         >
-          <span className="text-white text-2xl">{energy.icon}</span>
+          <span className="text-white text-xl font-semibold tabular-nums">{energyLevel}</span>
         </div>
       </div>
     </div>
