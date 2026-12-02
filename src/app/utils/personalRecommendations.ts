@@ -136,6 +136,15 @@ export function getDataPrecision(profile: UserProfile): DataPrecisionInfo {
     notes.push('Часовой пояс места рождения выбран по примерной региональной зоне. Сверьте его с историческим временем города на дату рождения.');
   }
 
+  if (!profile.currentLocation) {
+    notes.push('Текущее местоположение не задано: планетарные часы и местные временные окна не используются. Часовой пояс для даты дня берётся с устройства.');
+  } else {
+    const updatedAt = Date.parse(profile.currentLocation.lastUpdated);
+    if (!Number.isFinite(updatedAt) || Date.now() - updatedAt > 7 * 24 * 60 * 60 * 1000) {
+      notes.push('Данные текущего местоположения устарели или не подтверждены. Обновите их, если вы переехали или путешествуете.');
+    }
+  }
+
   if (profile.currentLocation?.timezoneAccuracy === 'estimated-longitude') {
     notes.push('Часовой пояс текущего места оценён по долготе. Проверьте его: местные часы и временные окна могут быть сдвинуты.');
   } else if (profile.currentLocation?.timezoneAccuracy === 'matched-region') {
