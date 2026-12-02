@@ -91,7 +91,7 @@ export function NatalForecastTab({ natalChart, timezone }: NatalForecastTabProps
       setError('Укажите корректные даты: окончание должно быть позже начала.');
       return;
     }
-    if ((parseInputDate(endValue).getTime() - parseInputDate(startValue).getTime()) > 3 * 366 * 86400000) {
+    if ((parseInputDate(endValue, timezone).getTime() - parseInputDate(startValue, timezone).getTime()) > 3 * 366 * 86400000) {
       setError('Максимальный интервал календаря — три года.');
       return;
     }
