@@ -357,7 +357,24 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
           </>
         )}
 
-        {selectedView === 'now' && (
+        {selectedView === 'now' && !profile.currentLocation && (
+          <GlassCard variant="accent">
+            <h2 className="font-semibold">Укажите, где вы сейчас находитесь</h2>
+            <p className="mt-2 text-sm leading-relaxed opacity-80">
+              Для расчёта текущего планетарного часа нужны координаты места, где вы находитесь, и его часовой пояс.
+              Приложение не будет подменять их местом рождения.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedView('settings')}
+              className="mt-4 rounded-xl border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
+            >
+              Настроить местоположение
+            </button>
+          </GlassCard>
+        )}
+
+        {selectedView === 'now' && profile.currentLocation && (
           <Suspense fallback={<ViewFallback />}>
             <CurrentMoment
               profile={profile}
