@@ -14,14 +14,14 @@ export function UnifiedAssistant({profile,natalChart,currentChart,panchang,plane
  const context=useMemo(()=>({lagna:natalChart.ascendant.signName,moon:natalChart.planets.Moon.signName,currentMoon:currentChart.planets.Moon.signName,tithi:panchang.tithi.name,yoga:panchang.yoga.name,hour:planetaryHour}),[natalChart,currentChart,panchang,planetaryHour]);
  const answer=(raw:string)=>{
   const q=raw.toLowerCase();
-  const moonHouse=natalChart.planets.Moon.house;
-  const sunHouse=natalChart.planets.Sun.house;
+  const moonSign=natalChart.planets.Moon.signName;
+  const sunSign=natalChart.planets.Sun.signName;
   const hasLocation=profile.currentLocationMode==='birth'||Boolean(profile.currentLocation);
   const loc=profile.currentLocationMode==='birth'?'используется подтверждённое место рождения':profile.currentLocation?.place||'место ещё не подтверждено';
   const common=`Контекст: Лагна — ${context.lagna}, натальная Луна — ${context.moon}, транзитная Луна — ${context.currentMoon}. Титхи: ${context.tithi}; йога: ${context.yoga}. Для текущих локальных времён ${hasLocation?'выбран источник местоположения ('+loc+')':'нужно выбрать текущее место или место рождения'}.`;
   if(/сегодня|день|делать|план|рекоменд/.test(q)) return `${common} Практический ориентир: выберите одну приоритетную задачу и доведите её до понятного результата. Планетарный час: ${context.hour==='—'?'не рассчитан':getPlanetName(context.hour)}. Сверьте совет с реальными сроками и обстоятельствами; панчанг не гарантирует исход.`;
-  if(/работ|карьер|деньг|финанс/.test(q)) return `${common} В натальной карте Солнце расположено в ${sunHouse}-м доме. Начните с конкретной цели, проверки ресурсов и договорённостей. Для вывода о профессии и финансах нужно сопоставить управителей домов, дашу и транзиты — одна планета не даёт достаточного основания.`;
-  if(/отнош|партн|люб|брак/.test(q)) return `${common} Натальная Луна находится в ${moonHouse}-м доме. Это один из факторов эмоционального опыта, но не оценка совместимости и не предсказание отношений. Для совместимости нужны данные обоих людей и отдельный расчёт.`;
+  if(/работ|карьер|деньг|финанс/.test(q)) return `${common} В натальной карте Солнце находится в знаке ${sunSign}. Начните с конкретной цели, проверки ресурсов и договорённостей. Для вывода о профессии и финансах нужно сопоставить управителей домов, дашу и транзиты — одна планета не даёт достаточного основания.`;
+  if(/отнош|партн|люб|брак/.test(q)) return `${common} Натальная Луна находится в знаке ${moonSign}. Это один из факторов эмоционального опыта, но не оценка совместимости и не предсказание отношений. Для совместимости нужны данные обоих людей и отдельный расчёт.`;
   if(/луна|накшатр|панчанг|титхи|йог/.test(q)) return `${common} Панчанг описывает традиционные качества лунного дня. Используйте их как культурно-астрологическую рамку для планирования, а не как запрет на важные действия.`;
   if(/карта|лагн|натал|рожд/.test(q)) return `В вашей карте Лагна — ${context.lagna}, натальная Луна — ${context.moon}. Это отправные точки, а не полный портрет. Для подробного разбора откройте раздел «Натальная карта» и справочник Джйотиш. ${common}`;
   return `${common} Я могу помочь разобрать сегодняшний день, натальную карту, работу и финансы, отношения или панчанг. Сформулируйте вопрос через одну из этих тем — я покажу, какие показатели использованы и где вывод ограничен.`;
