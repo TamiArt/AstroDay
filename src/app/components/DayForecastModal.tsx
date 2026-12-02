@@ -212,7 +212,7 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
                     <div className="w-2 h-2 rounded-full" style={{ background: 'var(--neon-purple)' }} />
                     <span className="opacity-80">{hour}</span>
                   </div>
-                )) : <p className="text-sm opacity-70">Укажите текущее местоположение, чтобы рассчитать местные временные окна. Без координат приложение не подставляет место рождения.</p>}
+                )) : <p className="text-sm opacity-70">Местные временные окна не рассчитаны: проверьте координаты и часовой пояс текущего места. Приложение не подставляет место рождения.</p>}
               </div>
             </div>
           </div>
