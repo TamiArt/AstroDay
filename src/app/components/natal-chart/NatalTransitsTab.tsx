@@ -93,7 +93,7 @@ function AreaCard({ area }: { area: TransitLifeArea }) {
     {showEvidence && <div className="mt-2 space-y-2">{area.dashaEvidence.map((item, index) => <p key={`d-${index}`} className="rounded-lg bg-purple-50 p-2 text-xs text-gray-700">{item}</p>)}{area.transitEvidence.map((item, index) => <p key={`t-${index}`} className="rounded-lg bg-blue-50 p-2 text-xs text-gray-700">{item}</p>)}</div>}
   </article>;
 }
-function TransitReport({ report }: { report: TransitAnalysisReport }) {
+function TransitReport({ report, timezone }: { report: TransitAnalysisReport; timezone: string }) {
   const [showMethod, setShowMethod] = useState(false);
   const [showAllAreas, setShowAllAreas] = useState(false);
   const visibleAreas = showAllAreas ? report.lifeAreas : report.lifeAreas.slice(0, 6);
@@ -143,6 +143,6 @@ export function NatalTransitsTab({ natalChart, timezone, moment }: NatalTransits
   }, [natalChart, moment]);
   return <div className="space-y-5">
     <GlassCard><div className="flex items-start gap-3"><div className="rounded-xl bg-indigo-100 p-3"><Orbit className="h-6 w-6 text-indigo-700"/></div><div><h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">Транзиты и натальная карта <TermTooltip term="transit" /></h2><p className="mt-1 text-sm text-gray-600">Положение планет на {formatDate(report.data?.moment ?? new Date(), timezone)}. Здесь показано, какие темы натальной карты символически затрагиваются движением планет на выбранный момент.</p></div></div></GlassCard>
-    {report.error ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{report.error}</div> : report.data && <TransitReport report={report.data}/>}
+    {report.error ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{report.error}</div> : report.data && <TransitReport report={report.data} timezone={timezone}/>}
   </div>;
 }
