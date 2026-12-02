@@ -59,7 +59,7 @@ export function RoomDashboard({ room, recommendations, planetaryHour, panchang }
         </div>
         <div className="rounded-3xl p-4 border border-border bg-secondary">
           <p className="text-sm opacity-70">Сейчас</p>
-          <p className="mt-2">Час {planetaryHour} — традиционный астрологический ориентир. Он не оценивает качество сектора и не гарантирует результат.</p>
+          <p className="mt-2">{planetaryHour !== '—' ? `Час ${planetaryHour} — традиционный астрологический ориентир. Он не оценивает качество сектора и не гарантирует результат.` : 'Местный планетарный час не рассчитан: укажите текущее местоположение, чтобы получить временной ориентир.'}</p>
           <p className="text-sm opacity-70 mt-3">Сегодня титхи: {panchang.tithi.name}. Выберите одно небольшое и безопасное действие по улучшению пространства.</p>
         </div>
       </div>
