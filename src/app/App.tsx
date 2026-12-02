@@ -6,6 +6,7 @@ import { loadUserProfile, saveUserProfile, deleteAllData, UserProfile } from './
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { LocationChoiceGate } from './components/LocationChoiceGate';
+import { PWAStatus } from './components/PWAStatus';
 
 export default function App() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -81,6 +82,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <PWAStatus />
       {!profile ? (
         <Onboarding onComplete={handleOnboardingComplete} />
       ) : !profile.currentLocationMode ? (
