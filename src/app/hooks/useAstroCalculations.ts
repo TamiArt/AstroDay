@@ -94,6 +94,16 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
         warnings.push('Часовой пояс текущего места выбран по примерной региональной зоне. Проверьте его, если вы находитесь рядом с границей часовых зон.');
       }
 
+      if (profile.currentLocation) {
+        const locationUpdatedAt = Date.parse(profile.currentLocation.lastUpdated);
+        const locationAgeDays = Number.isFinite(locationUpdatedAt)
+          ? (currentDate.getTime() - locationUpdatedAt) / (24 * 60 * 60 * 1000)
+          : Number.POSITIVE_INFINITY;
+        if (locationAgeDays > 7) {
+          warnings.push('Местоположение не обновлялось больше недели. Если вы переехали или путешествуете, обновите его: местные часы и время восхода/заката зависят от координат.');
+        }
+      }
+
       if (!isValidCoordinates(currentLat, currentLon)) {
         throw new Error('Неверные координаты текущего местоположения');
       }
