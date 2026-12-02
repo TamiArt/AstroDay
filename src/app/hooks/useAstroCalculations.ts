@@ -81,22 +81,22 @@ export function useAstroCalculations(profile: UserProfile): UseAstroCalculations
         throw new Error('Неверный формат даты или времени рождения');
       }
 
-      const hasCurrentLocation = Boolean(profile.currentLocation);
-      // Транзитные геоцентрические долготы не требуют координат наблюдателя.
-      // Не подставляем место рождения для текущей карты: без текущего места её локальные углы не интерпретируются.
-      const currentLat = profile.currentLocation?.latitude ?? 0;
-      const currentLon = profile.currentLocation?.longitude ?? 0;
+      const useBirthLocation = profile.currentLocationMode === 'birth';
+      const hasCurrentLocation = useBirthLocation || (profile.currentLocationMode === 'current' && Boolean(profile.currentLocation));
+      // Место рождения используется для текущих локальных расчётов только после явного выбора пользователя.
+      const currentLat = useBirthLocation ? profile.latitude : (profile.currentLocation?.latitude ?? 0);
+      const currentLon = useBirthLocation ? profile.longitude : (profile.currentLocation?.longitude ?? 0);
       const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const currentTimezone = profile.currentLocation?.timezone ?? (isValidIanaTimezone(deviceTimezone) ? deviceTimezone : profile.timezone);
+      const currentTimezone = useBirthLocation ? profile.timezone : (profile.currentLocation?.timezone ?? (isValidIanaTimezone(deviceTimezone) ? deviceTimezone : profile.timezone));
       if (!hasCurrentLocation) {
         warnings.push('Текущее местоположение не задано. Лунные показатели рассчитаны на текущий момент, день недели — по часовому поясу устройства. Планетарные часы и точные местные временные окна пока не показываются. Укажите, где вы сейчас находитесь.');
-      } else if (profile.currentLocation?.timezoneAccuracy === 'estimated-longitude') {
+      } else if (!useBirthLocation && profile.currentLocation?.timezoneAccuracy === 'estimated-longitude') {
         warnings.push('Часовой пояс текущего места оценён по долготе. Проверьте его в настройках: от него зависят местное время и планетарные часы.');
-      } else if (profile.currentLocation?.timezoneAccuracy === 'matched-region') {
+      } else if (!useBirthLocation && profile.currentLocation?.timezoneAccuracy === 'matched-region') {
         warnings.push('Часовой пояс текущего места выбран по примерной региональной зоне. Проверьте его, если вы находитесь рядом с границей часовых зон.');
       }
 
-      if (profile.currentLocation) {
+      if (!useBirthLocation && profile.currentLocation) {
         const locationUpdatedAt = Date.parse(profile.currentLocation.lastUpdated);
         const locationAgeDays = Number.isFinite(locationUpdatedAt)
           ? (currentDate.getTime() - locationUpdatedAt) / (24 * 60 * 60 * 1000)
