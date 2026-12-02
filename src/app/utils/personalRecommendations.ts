@@ -32,7 +32,7 @@ export interface PersonalRecommendationContext {
   currentChart: NatalChart;
   aspects: Aspect[];
   panchang: PanchangData;
-  planetaryHour: PlanetaryHourInfo;
+  planetaryHour: PlanetaryHourInfo | null;
 }
 
 const PLANET_AREAS: Record<string, { action: string; avoid: string; areas: string[] }> = {
@@ -272,6 +272,7 @@ export function generatePersonalRecommendations(
   const textBundle = composePersonalRecommendationText({
     precisionLevel: precision.level,
     hourPlanet,
+    hasPlanetaryHour: Boolean(planetaryHour),
     dashaPlanet: dasha.planet,
     antardashaPlanet: antardasha?.planet,
     hourAction: hourContext.action,
