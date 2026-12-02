@@ -33,6 +33,18 @@ const ASPECT_LABELS: Record<Aspect['type'], string> = {
   special: 'особой связи',
 };
 
+const PLANET_TOPICS: Record<string, string> = {
+  Sun: 'самоопределение, волю и самовыражение',
+  Moon: 'чувства, привычки и внутренний комфорт',
+  Mars: 'действия, смелость и личные границы',
+  Mercury: 'общение, обучение и обмен информацией',
+  Jupiter: 'развитие, обучение и поиск смысла',
+  Venus: 'отношения, симпатию и договорённости',
+  Saturn: 'ответственность, терпение и долгосрочные задачи',
+  Rahu: 'амбиции, новые цели и стремление к необычному',
+  Ketu: 'отпускание лишнего и пересмотр приоритетов',
+};
+
 const ASPECT_GUIDANCE: Record<Aspect['type'], string> = {
   conjunction: 'Темы двух планет соединяются. Выберите, на чём сосредоточить внимание, чтобы не распыляться.',
   sextile: 'Сочетание возможностей. Подходящий момент, чтобы сделать небольшой шаг, договориться или попробовать новый подход.',
@@ -54,6 +66,17 @@ function describeAspect(aspect: Aspect): string {
     return `Транзитный ${first} в ${label} к натальной ${second}.`;
   }
   return `${first} и ${second}: ${label}.`;
+}
+
+function getAspectExplanation(aspect: Aspect): string {
+  const first = getBasePlanetName(aspect.planet1);
+  const second = getBasePlanetName(aspect.planet2);
+  const firstTopic = PLANET_TOPICS[first];
+  const secondTopic = PLANET_TOPICS[second];
+  const topics = firstTopic && secondTopic
+    ? `Эта связь объединяет темы: ${firstTopic} и ${secondTopic}. `
+    : '';
+  return topics + ASPECT_GUIDANCE[aspect.type];
 }
 
 export function DailyReport({
@@ -134,7 +157,7 @@ export function DailyReport({
                 </div>
                 <p className="mt-3 text-sm font-medium">{describeAspect(aspect)}</p>
                 <p className="mt-1 text-sm leading-relaxed opacity-80">
-                  {ASPECT_GUIDANCE[aspect.type]}
+                  {getAspectExplanation(aspect)}
                 </p>
                 <details className="mt-3 border-t border-border/70 pt-2 text-xs opacity-65">
                   <summary className="cursor-pointer">Техническое название и параметры</summary>
