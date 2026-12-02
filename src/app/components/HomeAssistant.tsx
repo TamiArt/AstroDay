@@ -25,7 +25,7 @@ export function HomeAssistant({ profile, natalChart, currentChart: _currentChart
   const [selectedRoom, setSelectedRoom] = useState<HomeRoomRect | null>(null);
 
   const recommendations = useMemo(
-    () => getHomePersonalizedRecommendations(natalChart, new Date(), panchang, planetaryHour),
+    () => getHomePersonalizedRecommendations(natalChart, new Date(), panchang, planetaryHour === '—' ? null : planetaryHour),
     [natalChart, panchang, planetaryHour]
   );
 
