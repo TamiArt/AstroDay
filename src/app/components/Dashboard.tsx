@@ -102,6 +102,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
     favorableWindows,
     isLoading,
     error,
+    calculationWarnings,
     retry
   } = useAstroCalculations(profile);
 
@@ -244,6 +245,26 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               panchang={panchang}
             />
           </Suspense>
+        )}
+
+        {selectedView === 'overview' && calculationWarnings.length > 0 && (
+          <GlassCard variant="accent" className="mb-4">
+            <div className="space-y-2">
+              <p className="font-semibold">Что важно знать о точности сегодняшнего расчёта</p>
+              {calculationWarnings.map((warning) => (
+                <p key={warning} className="text-sm leading-relaxed opacity-80">{warning}</p>
+              ))}
+              {!profile.currentLocation && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedView('settings')}
+                  className="mt-1 rounded-xl border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
+                >
+                  Указать текущее местоположение
+                </button>
+              )}
+            </div>
+          </GlassCard>
         )}
 
         {/* [ДОБАВЛЕНО] Предупреждение о фолбэке на место рождения */}
