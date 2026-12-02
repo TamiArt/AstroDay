@@ -107,17 +107,7 @@ export function DailyReport({
   currentLocation,
 }: DailyReportProps) {
   const currentDate = new Date();
-  const effectiveHourInfo = planetaryHourInfo ?? {
-    planet: planetaryHour,
-    start: currentDate,
-    end: currentDate,
-    isDaytime: true,
-    hourNumber: 1,
-    sunrise: currentDate,
-    sunset: currentDate,
-    nextSunrise: currentDate,
-    isFallback: true,
-  };
+  const effectiveHourInfo = planetaryHourInfo && !planetaryHourInfo.isFallback ? planetaryHourInfo : null;
   const recommendation = generatePersonalRecommendations({
     profile,
     date: currentDate,
