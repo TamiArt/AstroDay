@@ -83,13 +83,47 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
   return (
     <div className="space-y-6">
       <GlassCard>
-        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Натальная карта</p>
-        <h3 className="mt-1 text-xl font-bold text-gray-900">Что показывает моя карта?</h3>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-700">
-          Это схема расположения небесных тел на момент рождения. В традиции Джйотиш её используют
-          для символического изучения разных жизненных тем. Карта не является научным описанием
-          личности и не определяет, каким человек обязательно должен быть.
-        </p>
+        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">Натальная карта</h3>
+            <p className="mt-1 text-sm text-gray-600">Схема показывает знаки, номера домов и расположение планет. Дома рассчитаны по системе Whole Sign (целые знаки).</p>
+          </div>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showAspects}
+              onChange={(event) => setShowAspects(event.target.checked)}
+              className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+            />
+            <span className="text-sm font-medium text-gray-700">Показать аспекты</span>
+          </label>
+        </div>
+        <ul className="mb-3 grid gap-1 text-xs text-gray-600 sm:grid-cols-2">
+          <li>Числа 1–12 — номера домов.</li>
+          <li>Названия по окружности — знаки зодиака.</li>
+          <li>Символы — планеты и Асцендент.</li>
+          <li>Асцендент задаёт начало 1-го дома.</li>
+        </ul>
+        <NatalChartWheel
+          natalChart={natalChart}
+          showAspects={showAspects}
+          onPlanetSelect={(planet) => {
+            if (planet === 'Asc') setActiveHouse(1);
+            else setActivePlanet(planet);
+          }}
+          onHouseSelect={(house) => setActiveHouse(house)}
+        />
+        {selectedHouse && (
+          <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+            <p className="font-semibold text-gray-900">{selectedHouse.number}-й дом — {HOUSE_MEANINGS[selectedHouse.number]}</p>
+            <p className="mt-1 text-sm text-gray-700">Знак дома: {selectedHouse.sign}. Управитель: {selectedHouse.lord ? PLANET_LABELS[selectedHouse.lord] : 'не определён'}.</p>
+            {selectedHouse.lord && selectedHouse.lordHouse && (
+              <p className="mt-1 text-sm text-gray-700">
+                Управитель находится в {selectedHouse.lordHouse}-м доме. Темы {selectedHouse.number}-го дома в этой модели связываются с темами дома, где расположен его управитель.
+              </p>
+            )}
+          </div>
+        )}
       </GlassCard>
 
       <GlassCard>
@@ -100,6 +134,12 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
           {renderMainPoint('Луна', 'Эмоции и повседневные потребности', moon?.sign ?? null, moon?.house ?? null, getPlanetIcon('Moon'))}
           {renderMainPoint('Асцендент', 'Знак, с которого начинается 1-й дом', ascendantSign, 1, '↗')}
         </div>
+      </GlassCard>
+
+      <GlassCard>
+        <h3 className="text-lg font-semibold text-gray-900">Позиции планет</h3>
+        <p className="mt-1 text-sm text-gray-600">Сначала — знак и дом. Градусы, накшатра и пада доступны в раскрывающихся строках.</p>
+        <div className="mt-3"><PlanetsPositionTable natalChart={natalChart} /></div>
       </GlassCard>
 
       <GlassCard>
@@ -137,6 +177,12 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
           </div>
         )}
       </GlassCard>
+
+
+
+
+
+
 
       <GlassCard>
         <h3 className="text-lg font-semibold text-gray-900">Как работает управитель дома?</h3>
@@ -212,55 +258,9 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
         </div>
       </GlassCard>
 
-      <GlassCard>
-        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">Натальная карта</h3>
-            <p className="mt-1 text-sm text-gray-600">Схема показывает знаки, номера домов и расположение планет. Дома рассчитаны по системе Whole Sign (целые знаки).</p>
-          </div>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showAspects}
-              onChange={(event) => setShowAspects(event.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-            />
-            <span className="text-sm font-medium text-gray-700">Показать аспекты</span>
-          </label>
-        </div>
-        <ul className="mb-3 grid gap-1 text-xs text-gray-600 sm:grid-cols-2">
-          <li>Числа 1–12 — номера домов.</li>
-          <li>Названия по окружности — знаки зодиака.</li>
-          <li>Символы — планеты и Асцендент.</li>
-          <li>Асцендент задаёт начало 1-го дома.</li>
-        </ul>
-        <NatalChartWheel
-          natalChart={natalChart}
-          showAspects={showAspects}
-          onPlanetSelect={(planet) => {
-            if (planet === 'Asc') setActiveHouse(1);
-            else setActivePlanet(planet);
-          }}
-          onHouseSelect={(house) => setActiveHouse(house)}
-        />
-        {selectedHouse && (
-          <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
-            <p className="font-semibold text-gray-900">{selectedHouse.number}-й дом — {HOUSE_MEANINGS[selectedHouse.number]}</p>
-            <p className="mt-1 text-sm text-gray-700">Знак дома: {selectedHouse.sign}. Управитель: {selectedHouse.lord ? PLANET_LABELS[selectedHouse.lord] : 'не определён'}.</p>
-            {selectedHouse.lord && selectedHouse.lordHouse && (
-              <p className="mt-1 text-sm text-gray-700">
-                Управитель находится в {selectedHouse.lordHouse}-м доме. Темы {selectedHouse.number}-го дома в этой модели связываются с темами дома, где расположен его управитель.
-              </p>
-            )}
-          </div>
-        )}
-      </GlassCard>
 
-      <GlassCard>
-        <h3 className="text-lg font-semibold text-gray-900">Позиции планет</h3>
-        <p className="mt-1 text-sm text-gray-600">Сначала — знак и дом. Градусы, накшатра и пада доступны в раскрывающихся строках.</p>
-        <div className="mt-3"><PlanetsPositionTable natalChart={natalChart} /></div>
-      </GlassCard>
+
+
 
       <GlassCard>
         <h3 className="text-lg font-semibold text-gray-900">Как читать натальную карту: словарь</h3>
