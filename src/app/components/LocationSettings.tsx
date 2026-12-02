@@ -45,7 +45,8 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
   const currentLocation = profile.currentLocation;
   const usingBirthLocation = !currentLocation;
   const timezoneAccuracy = currentLocation?.timezoneAccuracy ?? profile.timezoneAccuracy;
-  const timezoneAccuracyLabel = timezoneAccuracy === 'manual'
+  const timezoneAccuracyLabel = timezoneAccuracy === 'device'
+    ? '(часовой пояс устройства)' : timezoneAccuracy === 'manual'
     ? '(выбран вручную)'
     : timezoneAccuracy === 'estimated-longitude'
       ? '(приблизительно по долготе)'
@@ -79,6 +80,8 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
         }
 
         const timezoneInfo = getTimezoneInfoFromCoordinates(latitude, longitude);
+        const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const hasDeviceTimezone = isValidIanaTimezone(deviceTimezone);
         let placeName = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
 
         try {
@@ -93,8 +96,8 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
             place: placeName,
             latitude,
             longitude,
-            timezone: timezoneInfo.timezone,
-            timezoneAccuracy: timezoneInfo.accuracy,
+            timezone: hasDeviceTimezone ? deviceTimezone : timezoneInfo.timezone,
+            timezoneAccuracy: hasDeviceTimezone ? 'device' : timezoneInfo.accuracy,
             lastUpdated: new Date().toISOString(),
           },
         };
