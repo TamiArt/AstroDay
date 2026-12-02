@@ -137,6 +137,7 @@ export function NatalChartWheel({
                 }
               }}
             >
+              <title>{house.house}-й дом: {SIGN_NAMES_RU[house.signName] ?? house.signName}. Нажмите, чтобы увидеть его значение.</title>
               {/* Линия куспида дома */}
               <line
                 x1={centerX}
@@ -224,6 +225,7 @@ export function NatalChartWheel({
                 }
               }}
             >
+              <title>{planet.name === 'Asc' ? 'Асцендент' : planet.name}: {planet.position.signName}, {planet.position.degree.toFixed(1)}°. Нажмите, чтобы открыть пояснение.</title>
               {/* Кружок планеты */}
               <circle
                 cx={pos.x}
