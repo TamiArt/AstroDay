@@ -92,6 +92,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
 
         const updatedProfile: UserProfile = {
           ...profile,
+          currentLocationMode: 'current',
           currentLocation: {
             place: placeName,
             latitude,
@@ -184,6 +185,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
 
     const updatedProfile: UserProfile = {
       ...profile,
+      currentLocationMode: 'current',
       currentLocation: {
         place: draft.place.trim(),
         latitude,
@@ -208,6 +210,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
     const updatedProfile: UserProfile = {
       ...profile,
       currentLocation: undefined,
+      currentLocationMode: 'birth',
     };
 
     try {
