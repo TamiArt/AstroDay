@@ -129,7 +129,7 @@ export async function precalculateForecasts(
 }
 
 export async function getOrCalculateForecast(date: Date, profile: UserProfile): Promise<DayForecast> {
-  const timezone = profile.currentLocation?.timezone ?? profile.timezone;
+  const timezone = getForecastTimezone(profile);
   const dateStr = formatDateKey(date, timezone);
   const profileKey = getForecastProfileKey(profile);
   const cached = await getForecast(dateStr, profileKey, FORECAST_CALC_VERSION);
