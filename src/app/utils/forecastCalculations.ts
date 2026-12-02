@@ -11,7 +11,7 @@ import { formatDateKey } from './dateUtils';
 import { createDateInTimezone } from './timezones';
 import { isValidIanaTimezone } from './locationValidation';
 
-export const FORECAST_CALC_VERSION = 'personalized-v6';
+export const FORECAST_CALC_VERSION = 'personalized-v7-location-choice';
 
 interface ForecastCalculationContext {
   natalChart: NatalChart;
@@ -27,6 +27,7 @@ function stableHash(value: string): string {
 }
 
 export function getForecastTimezone(profile: UserProfile): string {
+  if (profile.currentLocationMode === 'birth') return profile.timezone;
   const savedTimezone = profile.currentLocation?.timezone;
   if (savedTimezone && isValidIanaTimezone(savedTimezone)) return savedTimezone;
   const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -37,6 +38,7 @@ export function getForecastTimezone(profile: UserProfile): string {
 export function getForecastProfileKey(profile: UserProfile): string {
   return stableHash(JSON.stringify({
     currentTimezone: getForecastTimezone(profile),
+    currentLocationMode: profile.currentLocationMode ?? 'unselected',
     birthDate: profile.birthDate,
     birthTime: profile.birthTime,
     birthPlace: profile.birthPlace,
@@ -56,8 +58,9 @@ export function getForecastProfileKey(profile: UserProfile): string {
 }
 
 function prepareForecastContext(profile: UserProfile): ForecastCalculationContext {
-  const currentLat = profile.currentLocation?.latitude ?? null;
-  const currentLon = profile.currentLocation?.longitude ?? null;
+  const useBirthLocation = profile.currentLocationMode === 'birth';
+  const currentLat = useBirthLocation ? profile.latitude : (profile.currentLocation?.latitude ?? null);
+  const currentLon = useBirthLocation ? profile.longitude : (profile.currentLocation?.longitude ?? null);
   const currentTimezone = getForecastTimezone(profile);
   const birthMoment = createDateInTimezone(profile.birthDate, profile.birthTime, profile.timezone);
   return { natalChart: calculateNatalChart(birthMoment, profile.latitude, profile.longitude), currentLat, currentLon, currentTimezone };
