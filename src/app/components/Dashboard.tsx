@@ -23,6 +23,8 @@ const PanchangWidget = lazy(() => import('./PanchangWidget').then(module => ({ d
 const RemediesLibrary = lazy(() => import('./RemediesLibrary').then(module => ({ default: module.RemediesLibrary })));
 const HomeAssistant = lazy(() => import('./HomeAssistant').then(module => ({ default: module.HomeAssistant })));
 const Palmistry = lazy(() => import('./Palmistry').then(module => ({ default: module.Palmistry })));
+const JyotishReference = lazy(() => import('./JyotishReference').then(module => ({ default: module.JyotishReference })));
+const UnifiedAssistant = lazy(() => import('./UnifiedAssistant').then(module => ({ default: module.UnifiedAssistant })));
 
 interface DashboardProps {
   profile: UserProfile;
@@ -30,7 +32,7 @@ interface DashboardProps {
   onProfileUpdate?: (profile: UserProfile) => void;
 }
 
-type DashboardView = 'dayoverview' | 'overview' | 'home' | 'panchang' | 'natalchart' | 'remedies' | 'calendar' | 'now' | 'settings' | 'palmistry';
+type DashboardView = 'dayoverview' | 'overview' | 'home' | 'panchang' | 'natalchart' | 'remedies' | 'calendar' | 'now' | 'settings' | 'palmistry' | 'reference' | 'assistant';
 
 const NAV_ITEMS: Array<{ id: DashboardView; label: string }> = [
   { id: 'overview', label: 'Сегодня' },
@@ -38,6 +40,8 @@ const NAV_ITEMS: Array<{ id: DashboardView; label: string }> = [
   { id: 'home', label: 'Дом' },
   { id: 'panchang', label: 'Панчанг' },
   { id: 'natalchart', label: 'Натальная карта' },
+  { id: 'reference', label: 'Справочник' },
+  { id: 'assistant', label: 'Помощник' },
   { id: 'palmistry', label: 'Хиромантия' },
   { id: 'remedies', label: 'Упайи' },
   { id: 'calendar', label: 'Календарь' },
@@ -165,10 +169,11 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
     );
   }
 
-  const currentLat = profile.currentLocation?.latitude ?? profile.latitude;
-  const currentLon = profile.currentLocation?.longitude ?? profile.longitude;
+  const usingBirthLocation = profile.currentLocationMode === 'birth';
+  const currentLat = usingBirthLocation ? profile.latitude : (profile.currentLocation?.latitude ?? 0);
+  const currentLon = usingBirthLocation ? profile.longitude : (profile.currentLocation?.longitude ?? 0);
   const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const currentTimezone = profile.currentLocation?.timezone ?? (deviceTimezone || profile.timezone);
+  const currentTimezone = usingBirthLocation ? profile.timezone : (profile.currentLocation?.timezone ?? (deviceTimezone || profile.timezone));
 
   return (
     <div className="min-h-screen pb-20">
@@ -255,7 +260,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               {calculationWarnings.map((warning) => (
                 <p key={warning} className="text-sm leading-relaxed opacity-80">{warning}</p>
               ))}
-              {!profile.currentLocation && (
+              {profile.currentLocationMode !== 'birth' && !profile.currentLocation && (
                 <button
                   type="button"
                   onClick={() => setSelectedView('settings')}
@@ -300,6 +305,16 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
         {selectedView === 'natalchart' && (
           <Suspense fallback={<ViewFallback />}>
             <NatalChartDetailed natalChart={natalChart} profile={profile} currentMoment={currentChart.date} />
+          </Suspense>
+        )}
+
+        {selectedView === 'reference' && (
+          <Suspense fallback={<ViewFallback />}><JyotishReference /></Suspense>
+        )}
+
+        {selectedView === 'assistant' && (
+          <Suspense fallback={<ViewFallback />}>
+            <UnifiedAssistant profile={profile} natalChart={natalChart} currentChart={currentChart} panchang={panchang} planetaryHour={planetaryHour} />
           </Suspense>
         )}
 
@@ -357,7 +372,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
           </>
         )}
 
-        {selectedView === 'now' && !profile.currentLocation && (
+        {selectedView === 'now' && !profile.currentLocation && profile.currentLocationMode !== 'birth' && (
           <GlassCard variant="accent">
             <h2 className="font-semibold">Укажите, где вы сейчас находитесь</h2>
             <p className="mt-2 text-sm leading-relaxed opacity-80">
@@ -374,7 +389,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
           </GlassCard>
         )}
 
-        {selectedView === 'now' && profile.currentLocation && (
+        {selectedView === 'now' && (profile.currentLocation || profile.currentLocationMode === 'birth') && (
           <Suspense fallback={<ViewFallback />}>
             <CurrentMoment
               profile={profile}
