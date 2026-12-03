@@ -34,7 +34,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Upgrade Tailwind toolchain to current compatible release
-        run: npm install --save-dev --save-exact @tailwindcss/vite@4.3.5 tailwindcss@4.3.5
+        run: |
+          npm install --save-dev --save-exact @tailwindcss/vite@4.3.5 tailwindcss@4.3.5
+          npm ls @tailwindcss/vite tailwindcss @tailwindcss/oxide
       - name: Apply compatible security updates
         id: fix
         continue-on-error: true
