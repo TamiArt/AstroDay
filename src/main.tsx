@@ -7,6 +7,9 @@ createRoot(document.getElementById("root")!).render(<App />);
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(registration => {
+      if (registration.waiting) {
+        window.dispatchEvent(new CustomEvent('astroday:update-ready', { detail: registration }));
+      }
       registration.update().catch(() => undefined);
       registration.addEventListener("updatefound", () => {
         const worker = registration.installing;
