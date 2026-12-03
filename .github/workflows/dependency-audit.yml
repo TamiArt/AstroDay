@@ -74,7 +74,11 @@ jobs:
         if: always()
         run: |
           for package in dompurify vite postcss browserslist baseline-browser-mapping nanoid tar source-map-js @babel/core esbuild; do
-            npm explain "$package" || true
+            if npm ls "$package" --all --parseable 2>/dev/null | grep -q .; then
+              npm explain "$package" || true
+            else
+              echo "$package: not present in the installed dependency tree"
+            fi
           done
       - name: Audit all dependencies
         if: always()
