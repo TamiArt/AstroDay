@@ -75,10 +75,12 @@ jobs:
             npm explain "$package" || true
           done
       - name: Audit all dependencies
+        if: always()
         id: all
         continue-on-error: true
         run: npm audit --json > npm-audit-all.json
       - name: Audit production dependencies
+        if: always()
         id: production
         continue-on-error: true
         run: npm audit --omit=dev --json > npm-audit-production.json
