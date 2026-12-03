@@ -45,8 +45,8 @@ function currentDayContext(context: AssistantContext): string {
   const { currentChart, panchang, planetaryHour, profile } = context;
   const location = profile.currentLocationMode === 'birth'
     ? `используется подтверждённое место рождения — ${profile.birthPlace}`
-    : profile.currentLocation
-      ? `используется текущее место — ${profile.currentLocation.place}`
+    : profile.currentLocationMode === 'current' && profile.currentLocation
+      ? `используется подтверждённое текущее место — ${profile.currentLocation.place}`
       : 'источник местоположения не подтверждён';
   const hour = planetaryHour && planetaryHour !== '—' ? getPlanetName(planetaryHour) : 'не рассчитан';
   return `Текущая Луна: ${currentChart.planets.Moon.signName} (накшатра ${currentChart.planets.Moon.nakshatraName}, пада ${currentChart.planets.Moon.pada}). Панчанг: титхи «${panchang.tithi.name}», накшатра «${panchang.nakshatra.name}», йога «${panchang.yoga.name}». Планетарный час: ${hour}. Для локальных расчётов ${location}.`;
