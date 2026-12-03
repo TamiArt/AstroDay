@@ -43,7 +43,8 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
   } = useGeocoding();
 
   const currentLocation = profile.currentLocation;
-  const usingBirthLocation = !currentLocation;
+  const usingBirthLocation = profile.currentLocationMode === 'birth';
+  const usingCurrentLocation = profile.currentLocationMode === 'current' && Boolean(currentLocation);
   const timezoneAccuracy = currentLocation?.timezoneAccuracy ?? profile.timezoneAccuracy;
   const timezoneAccuracyLabel = timezoneAccuracy === 'device'
     ? '(часовой пояс устройства)' : timezoneAccuracy === 'manual'
@@ -248,15 +249,15 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
           <MapPin className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div className="flex-1">
             <p className="mb-1">
-              {usingBirthLocation ? 'Используется место рождения' : 'Текущее местоположение установлено'}
+              {usingBirthLocation ? 'Используется выбранное место рождения' : usingCurrentLocation ? 'Текущее местоположение подтверждено' : currentLocation ? 'Место сохранено, но ещё не подтверждено' : 'Место рождения не выбрано для текущих расчётов'}
             </p>
             <p className="opacity-70">
-              {usingBirthLocation
+              {usingBirthLocation || !currentLocation
                 ? `${profile.birthPlace} (${profile.latitude.toFixed(4)}, ${profile.longitude.toFixed(4)})`
                 : `${currentLocation.place} (${currentLocation.latitude.toFixed(4)}, ${currentLocation.longitude.toFixed(4)})`}
             </p>
             <p className="opacity-60 mt-1">
-              Часовой пояс: {usingBirthLocation ? profile.timezone : currentLocation.timezone} {timezoneAccuracyLabel}
+              Часовой пояс: {usingBirthLocation || !currentLocation ? profile.timezone : currentLocation.timezone} {timezoneAccuracyLabel}
             </p>
             {currentLocation && (
               <p className="opacity-60 mt-2">
