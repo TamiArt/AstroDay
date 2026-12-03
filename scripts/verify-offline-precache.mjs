@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const dist = path.resolve('dist');
 const required = [
@@ -22,6 +23,13 @@ if (!Array.isArray(manifest) || manifest.length === 0) {
 }
 if (!manifest.every(file => typeof file === 'string' && file.startsWith('/') && !file.includes('..'))) {
   throw new Error('PWA precache manifest contains an invalid asset path');
+}
+const manifestSource = JSON.stringify([...new Set(manifest)].sort());
+const cacheVersion = createHash('sha256').update(manifestSource).digest('hex').slice(0, 12);
+const workerSource = fs.readFileSync(path.join(dist, 'sw.js'), 'utf8');
+const expectedCacheName = 'const CACHE_NAME = \'astroday-shell-' + cacheVersion + '\';';
+if (!workerSource.includes(expectedCacheName)) {
+  throw new Error('Service worker cache version does not match the current production asset manifest');
 }
 const javascriptChunks = manifest.filter(file => /\.js(?:$|\?)/.test(file));
 if (javascriptChunks.length < 2) {
