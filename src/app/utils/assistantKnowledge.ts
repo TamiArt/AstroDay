@@ -54,7 +54,7 @@ function currentDayContext(context: AssistantContext): string {
 
 export function buildAssistantAnswer(question: string, context: AssistantContext): string {
   const q = question.toLocaleLowerCase('ru-RU');
-  const { natalChart, profile } = context;
+  const { natalChart } = context;
   const today = currentDayContext(context);
   const natalMoon = natalChart.planets.Moon;
   const natalMoonHouse = wholeSignHouse(natalMoon.sign, natalChart.ascendant.sign);
