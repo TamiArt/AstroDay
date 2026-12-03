@@ -259,13 +259,13 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
             <p className="opacity-60 mt-1">
               Часовой пояс: {usingBirthLocation || !currentLocation ? profile.timezone : currentLocation.timezone} {timezoneAccuracyLabel}
             </p>
-            {currentLocation && (
+            {usingCurrentLocation && currentLocation && (
               <p className="opacity-60 mt-2">
                 Обновлено: {new Date(currentLocation.lastUpdated).toLocaleString('ru-RU')}
               </p>
             )}
           </div>
-          {currentLocation && (
+          {usingCurrentLocation && currentLocation && (
             <button
               type="button"
               onClick={handleReset}
