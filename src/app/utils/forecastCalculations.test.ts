@@ -21,6 +21,7 @@ assert.equal(first, second, 'Equivalent profiles must produce the same cache key
 
 const moved = getForecastProfileKey({
   ...baseProfile,
+  currentLocationMode: 'current',
   currentLocation: {
     place: 'Paris',
     latitude: 48.8566,
@@ -31,9 +32,13 @@ const moved = getForecastProfileKey({
   },
 });
 assert.notEqual(first, moved, 'Current location changes must invalidate forecast cache');
+const unconfirmedSavedPlace = { ...baseProfile, currentLocation: { place: 'Paris', latitude: 48.8566, longitude: 2.3522, timezone: 'Europe/Paris', timezoneAccuracy: 'manual' as const, lastUpdated: '2026-08-19T00:00:00.000Z' } };
+assert.equal(getForecastTimezone(unconfirmedSavedPlace), Intl.DateTimeFormat().resolvedOptions().timeZone, 'A saved place must not be used until the user confirms it');
 
 const residenceTimezone = getForecastProfileKey({
   ...baseProfile,
+  currentLocationMode: 'current',
+  currentLocationMode: 'current',
   currentLocation: {
     place: 'London',
     latitude: baseProfile.latitude,
