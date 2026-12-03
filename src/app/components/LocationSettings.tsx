@@ -45,7 +45,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
   const currentLocation = profile.currentLocation;
   const usingBirthLocation = profile.currentLocationMode === 'birth';
   const usingCurrentLocation = profile.currentLocationMode === 'current' && Boolean(currentLocation);
-  const timezoneAccuracy = currentLocation?.timezoneAccuracy ?? profile.timezoneAccuracy;
+  const timezoneAccuracy = usingCurrentLocation ? currentLocation?.timezoneAccuracy ?? profile.timezoneAccuracy : profile.timezoneAccuracy;
   const timezoneAccuracyLabel = timezoneAccuracy === 'device'
     ? '(часовой пояс устройства)' : timezoneAccuracy === 'manual'
     ? '(выбран вручную)'
