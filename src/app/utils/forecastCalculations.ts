@@ -28,7 +28,7 @@ function stableHash(value: string): string {
 
 export function getForecastTimezone(profile: UserProfile): string {
   if (profile.currentLocationMode === 'birth') return profile.timezone;
-  const savedTimezone = profile.currentLocation?.timezone;
+  const savedTimezone = profile.currentLocationMode === 'current' ? profile.currentLocation?.timezone : undefined;
   if (savedTimezone && isValidIanaTimezone(savedTimezone)) return savedTimezone;
   const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (isValidIanaTimezone(deviceTimezone)) return deviceTimezone;
@@ -47,7 +47,7 @@ export function getForecastProfileKey(profile: UserProfile): string {
     timezone: profile.timezone,
     timeUncertainty: profile.timeUncertainty ?? 0,
     timezoneAccuracy: profile.timezoneAccuracy ?? 'manual',
-    currentLocation: profile.currentLocation ? {
+    currentLocation: profile.currentLocationMode === 'current' && profile.currentLocation ? {
       latitude: Number(profile.currentLocation.latitude.toFixed(4)),
       longitude: Number(profile.currentLocation.longitude.toFixed(4)),
       timezone: profile.currentLocation.timezone,
@@ -59,8 +59,9 @@ export function getForecastProfileKey(profile: UserProfile): string {
 
 function prepareForecastContext(profile: UserProfile): ForecastCalculationContext {
   const useBirthLocation = profile.currentLocationMode === 'birth';
-  const currentLat = useBirthLocation ? profile.latitude : (profile.currentLocation?.latitude ?? null);
-  const currentLon = useBirthLocation ? profile.longitude : (profile.currentLocation?.longitude ?? null);
+  const useCurrentLocation = profile.currentLocationMode === 'current' && Boolean(profile.currentLocation);
+  const currentLat = useBirthLocation ? profile.latitude : (useCurrentLocation ? profile.currentLocation!.latitude : null);
+  const currentLon = useBirthLocation ? profile.longitude : (useCurrentLocation ? profile.currentLocation!.longitude : null);
   const currentTimezone = getForecastTimezone(profile);
   const birthMoment = createDateInTimezone(profile.birthDate, profile.birthTime, profile.timezone);
   return { natalChart: calculateNatalChart(birthMoment, profile.latitude, profile.longitude), currentLat, currentLon, currentTimezone };
