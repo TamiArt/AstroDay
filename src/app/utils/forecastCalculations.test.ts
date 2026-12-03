@@ -38,7 +38,6 @@ assert.equal(getForecastTimezone(unconfirmedSavedPlace), Intl.DateTimeFormat().r
 const residenceTimezone = getForecastProfileKey({
   ...baseProfile,
   currentLocationMode: 'current',
-  currentLocationMode: 'current',
   currentLocation: {
     place: 'London',
     latitude: baseProfile.latitude,
@@ -50,6 +49,7 @@ const residenceTimezone = getForecastProfileKey({
 });
 const otherResidenceTimezone = getForecastProfileKey({
   ...baseProfile,
+  currentLocationMode: 'current',
   currentLocation: {
     place: 'London',
     latitude: baseProfile.latitude,
