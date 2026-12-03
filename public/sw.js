@@ -75,10 +75,7 @@ self.addEventListener('fetch', event => {
   if (!isAppAsset) return;
   event.respondWith((async () => {
     const cached = await caches.match(request);
-    if (cached) {
-      event.waitUntil(fetch(request).then(response => cacheResponse(request, response)).catch(() => undefined));
-      return cached;
-    }
+    if (cached) return cached;
     try {
       return await cacheResponse(request, await fetch(request));
     } catch {
