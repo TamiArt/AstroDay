@@ -37,13 +37,13 @@ const nakshatras: Entry[] = nakshatraNames.map((title,i)=>{
 });
 const houseThemes = ['личность, тело, жизненный подход и начало','личные ресурсы, речь, питание и накопления','инициатива, навыки, коммуникация и младшие родственники','дом, мать, внутреннее чувство опоры и недвижимость','творчество, обучение, дети и интеллект','здоровье в традиционном символическом смысле, служение, долги и конкуренция','партнёрство, брак, договоры и открытые союзы','перемены, общие ресурсы, уязвимость и исследование','убеждения, наставники, высшее знание и дальние поездки','карьера, ответственность, статус и вклад в общество','друзья, сообщества, цели и результаты усилий','уединение, расходы, завершение и освобождение'];
 const houses: Entry[] = houseThemes.map((theme,i)=>({id:`house-${i+1}`,title:`${i+1}-й дом`,subtitle:`Бхава ${i+1}`,category:'Дома',meaning:`В Джйотиш ${i+1}-й дом рассматривают через темы: ${theme}.`,practical:'Оценивайте дом через знак на куспиде (в системе Whole Sign — знак дома), управителя, планеты в доме, аспекты и силу управителя. Не делайте вывод по одному показателю.',keywords:`${i+1} дом бхава ${theme}`}));
-const entries = [...planets,...signs,...nakshatras,...houses];
+export const JYOTISH_REFERENCE_ENTRIES: Entry[] = [...planets,...signs,...nakshatras,...houses];
 const categories = ['Все','Планеты','Знаки','Накшатры','Дома'];
 export function JyotishReference() {
   const [category,setCategory] = useState('Все');
   const [query,setQuery] = useState('');
   const [expanded,setExpanded] = useState<string|null>(null);
-  const filtered = useMemo(()=>entries.filter(e=>(category==='Все'||e.category===category)&&(!query.trim()||`${e.title} ${e.subtitle} ${e.meaning} ${e.keywords}`.toLowerCase().includes(query.trim().toLowerCase()))),[category,query]);
+  const filtered = useMemo(()=>JYOTISH_REFERENCE_ENTRIES.filter(e=>(category==='Все'||e.category===category)&&(!query.trim()||`${e.title} ${e.subtitle} ${e.meaning} ${e.keywords}`.toLowerCase().includes(query.trim().toLowerCase()))),[category,query]);
   return <div className="space-y-5">
     <GlassCard><div className="space-y-3"><div className="flex items-center gap-3"><BookOpen className="w-6 h-6 text-primary"/><div><h2 className="text-2xl font-semibold">Справочник Джйотиш</h2><p className="text-sm opacity-70">60 основных элементов: 9 грах, 12 раши, 27 накшатр и 12 бхав.</p></div></div>
       <label className="relative block"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти планету, знак, накшатру или дом..." className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4"/></label>
