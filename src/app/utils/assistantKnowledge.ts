@@ -60,6 +60,10 @@ export function buildAssistantAnswer(question: string, context: AssistantContext
   const natalMoonHouse = wholeSignHouse(natalMoon.sign, natalChart.ascendant.sign);
   const planetMatch = planetAliases.find(({ aliases }) => aliases.some(alias => q.includes(alias)));
   if (planetMatch && /(где|положен|наход|дом|знак|накшатр|расскаж|значен)/.test(q)) {
+    if (/(сейчас|сегодня|транзит|текущ)/.test(q)) {
+      const transitPosition = context.currentChart.planets[planetMatch.planet];
+      return 'Текущее положение ' + getPlanetName(planetMatch.planet) + ': знак ' + transitPosition.signName + ' (' + SIGNS_RU[transitPosition.sign] + '), накшатра ' + transitPosition.nakshatraName + ', пада ' + transitPosition.pada + '. Это положение на текущий момент; дом транзита нужно оценивать относительно натальной карты, а не Асцендента текущего неба. ' + today;
+    }
     return `${planetPositionText(natalChart, planetMatch.planet)} Лагна: ${natalChart.ascendant.signName} (${SIGNS_RU[natalChart.ascendant.sign]}). ${today} Помните: одна позиция не описывает всю карту.`;
   }
   if (/(сегодня|день|делать|план|рекоменд|сейчас)/.test(q)) {
