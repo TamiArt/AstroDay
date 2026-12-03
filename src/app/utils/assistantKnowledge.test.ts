@@ -34,12 +34,17 @@ const panchang = {
   karana: { index: 1, name: 'Бава', quality: '' },
   vara: { index: 0, name: 'Воскресенье', planet: 'Sun', quality: '' },
 } as PanchangData;
-const context = { profile, natalChart: chart, currentChart: chart, panchang, planetaryHour: 'Mars' };
+const currentChart = { ...chart, planets: { ...chart.planets, Mars: position('Mars', 6, 'Libra', 'Swati') } } as NatalChart;
+const context = { profile, natalChart: chart, currentChart, panchang, planetaryHour: 'Mars' };
 
 const mars = buildAssistantAnswer('В каком доме мой Марс?', context);
 assert.match(mars, /Марс находится в знаке Cancer/);
 assert.match(mars, /в 11-м доме/);
 assert.match(mars, /накшатре Pushya/);
+const transitMars = buildAssistantAnswer('Где Марс сейчас?', context);
+assert.match(transitMars, /Текущее положение Марс/);
+assert.match(transitMars, /знак Libra \(Весы\)/);
+assert.doesNotMatch(transitMars, /в 11-м доме/);
 
 const work = buildAssistantAnswer('Что с карьерой и финансами?', context);
 assert.match(work, /10-й дом/);
