@@ -50,8 +50,8 @@ assert.match(work, /11-й дом/);
 
 const relationships = buildAssistantAnswer('Что показывает карта для отношений?', context);
 assert.match(relationships, /7-й дом/);
-assert.match(relationships, /Весы/);
-assert.match(relationships, /Венера/);
+assert.match(relationships, /Рыбы/);
+assert.match(relationships, /Юпитер/);
 assert.match(relationships, /D9/);
 
 const day = buildAssistantAnswer('Что важно сегодня?', context);
