@@ -293,8 +293,8 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               planetaryHourInfo={planetaryHourInfo}
               favorableWindows={favorableWindows}
               onDeepDive={() => setShowDeepDive(true)}
-              isAwayFromBirthPlace={!!profile.currentLocation}
-              currentLocation={profile.currentLocation?.place}
+              isAwayFromBirthPlace={usingCurrentLocation}
+              currentLocation={usingCurrentLocation ? profile.currentLocation?.place : undefined}
             />
           </Suspense>
         )}
