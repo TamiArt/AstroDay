@@ -9,7 +9,7 @@ function offlinePrecacheManifest(): Plugin {
     apply: 'build',
     generateBundle(_options, bundle) {
       const assets = Object.values(bundle)
-        .filter((output) => output.type === 'chunk' || /\\.(css|png|jpe?g|webp|svg|gif|ico|woff2?|ttf|otf|wasm)$/i.test(output.fileName))
+        .filter((output) => output.type === 'chunk' || /\.(css|png|jpe?g|webp|svg|gif|ico|woff2?|ttf|otf|wasm)$/i.test(output.fileName))
         .map((output) => `/${output.fileName}`);
       this.emitFile({
         type: 'asset',
