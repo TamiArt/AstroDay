@@ -1,5 +1,5 @@
-const CACHE_NAME = 'astroday-shell-v2';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/iconasto192.png', '/iconasto512.png'];
+const CACHE_NAME = 'astroday-shell-v3';
+const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/precache-manifest.json', '/iconasto192.png', '/iconasto512.png'];
 
 async function cacheResponse(request, response) {
   if (response && response.ok && response.type !== 'opaque') {
@@ -14,21 +14,16 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(APP_SHELL);
     try {
-      const response = await fetch('/');
-      if (response.ok) {
-        const html = await response.text();
-        const assets = [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map(match => new URL(match[1], self.location.origin).href);
-        await Promise.all(assets.map(async asset => {
-          try {
-            const assetResponse = await fetch(asset);
-            if (assetResponse.ok) await cache.put(asset, assetResponse);
-          } catch {
-            // One optional asset must not prevent the app shell from being installed.
-          }
+      const manifestResponse = await fetch('/precache-manifest.json');
+      const assetPaths = manifestResponse.ok ? await manifestResponse.json() : [];
+      if (Array.isArray(assetPaths)) {
+        await Promise.allSettled(assetPaths.filter(path => typeof path === 'string' && path.startsWith('/')).map(async path => {
+          const response = await fetch(path);
+          if (response.ok) await cache.put(path, response);
         }));
       }
     } catch {
-      // The shell is still cached; optional asset prefetch can be retried online.
+      // The HTML shell remains cached; a failed optional chunk must not abort installation.
     }
   })());
 });
