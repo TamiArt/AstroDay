@@ -17,7 +17,7 @@ self.addEventListener('install', event => {
       const response = await fetch('/');
       if (response.ok) {
         const html = await response.text();
-        const assets = [...html.matchAll(/(?:src|href)="([^"]+\\/assets\\/[^"]+)"/g)].map(match => new URL(match[1], self.location.origin).href);
+        const assets = [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map(match => new URL(match[1], self.location.origin).href);
         await Promise.all(assets.map(async asset => {
           try {
             const assetResponse = await fetch(asset);
