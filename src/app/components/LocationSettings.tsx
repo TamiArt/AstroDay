@@ -379,6 +379,14 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
               </div>
             )}
 
+            <p className="text-xs opacity-60 leading-relaxed">
+              Поиск выполняется только после нажатия кнопки, без автоподсказок. Данные:
+              {' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">© OpenStreetMap contributors</a>.
+              {' '}
+              <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer" className="underline">Условия использования поиска</a>.
+            </p>
+
             {draft.selectedFromSearch && (
               <div className="p-3 rounded-xl bg-accent/10 border border-accent/30">
                 <div className="flex items-start gap-2">
