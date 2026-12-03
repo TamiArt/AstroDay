@@ -176,10 +176,11 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
   }
 
   const usingBirthLocation = profile.currentLocationMode === 'birth';
-  const currentLat = usingBirthLocation ? profile.latitude : (profile.currentLocation?.latitude ?? 0);
-  const currentLon = usingBirthLocation ? profile.longitude : (profile.currentLocation?.longitude ?? 0);
+  const usingCurrentLocation = profile.currentLocationMode === 'current' && Boolean(profile.currentLocation);
+  const currentLat = usingBirthLocation ? profile.latitude : (usingCurrentLocation ? profile.currentLocation!.latitude : 0);
+  const currentLon = usingBirthLocation ? profile.longitude : (usingCurrentLocation ? profile.currentLocation!.longitude : 0);
   const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const currentTimezone = usingBirthLocation ? profile.timezone : (profile.currentLocation?.timezone ?? (deviceTimezone || profile.timezone));
+  const currentTimezone = usingBirthLocation ? profile.timezone : (usingCurrentLocation ? profile.currentLocation!.timezone : (deviceTimezone || profile.timezone));
 
   return (
     <div className="min-h-screen pb-20">
