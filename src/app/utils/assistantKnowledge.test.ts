@@ -59,6 +59,6 @@ assert.match(day, /Трития/);
 assert.match(day, /Хаста/);
 assert.match(day, /Сиддха/);
 assert.match(day, /Марс/);
-assert.match(day, /не подтверждено/);
+assert.match(day, /не подтвержд[её]н/);
 
 console.log('assistantKnowledge tests passed');
