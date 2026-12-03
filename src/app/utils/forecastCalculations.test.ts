@@ -34,6 +34,10 @@ const moved = getForecastProfileKey({
 assert.notEqual(first, moved, 'Current location changes must invalidate forecast cache');
 const unconfirmedSavedPlace = { ...baseProfile, currentLocation: { place: 'Paris', latitude: 48.8566, longitude: 2.3522, timezone: 'Europe/Paris', timezoneAccuracy: 'manual' as const, lastUpdated: '2026-08-19T00:00:00.000Z' } };
 assert.equal(getForecastTimezone(unconfirmedSavedPlace), Intl.DateTimeFormat().resolvedOptions().timeZone, 'A saved place must not be used until the user confirms it');
+const selectedBirthPlace = { ...unconfirmedSavedPlace, currentLocationMode: 'birth' as const };
+assert.equal(getForecastTimezone(selectedBirthPlace), baseProfile.timezone, 'Explicit birth-place selection must use the birth timezone');
+const differentSavedPlace = { ...selectedBirthPlace, currentLocation: { ...selectedBirthPlace.currentLocation, place: 'Tokyo', latitude: 35.6762, longitude: 139.6503, timezone: 'Asia/Tokyo' } };
+assert.equal(getForecastProfileKey(selectedBirthPlace), getForecastProfileKey(differentSavedPlace), 'Unselected saved coordinates must not affect forecasts when birth place is selected');
 
 const residenceTimezone = getForecastProfileKey({
   ...baseProfile,
@@ -75,3 +79,7 @@ assert.match(locationFreeForecast.planetaryHour, /Не рассчитан/);
 assert.equal(locationFreeForecast.favorableHours.length, 0, 'No local time windows without current coordinates');
 assert.ok(locationFreeForecast.precisionNotes?.some((note) => note.includes('Текущее местоположение не задано')));
 console.log('location-free forecast tests passed');
+const unconfirmedPlaceForecast = await calculateDayForecast(new Date('2026-12-02T18:00:00.000Z'), unconfirmedSavedPlace);
+assert.match(unconfirmedPlaceForecast.planetaryHour, /Не рассчитан/);
+assert.equal(unconfirmedPlaceForecast.favorableHours.length, 0, 'Saved coordinates without confirmation must not enable local timing');
+console.log('unconfirmed-location forecast tests passed');
