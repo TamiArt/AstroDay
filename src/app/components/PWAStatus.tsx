@@ -24,7 +24,7 @@ export function PWAStatus() {
   window.addEventListener('beforeinstallprompt',beforeInstall);
   return()=>{window.removeEventListener('online',online);window.removeEventListener('offline',offlineEvent);window.removeEventListener('astroday:update-ready',update);window.removeEventListener('beforeinstallprompt',beforeInstall);};
  },[]);
- const applyUpdate=()=>{const waiting=registration?.waiting;if(!waiting)return;waiting.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});};
+ const applyUpdate=()=>{const waiting=registration?.waiting;if(!waiting)return;navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});waiting.postMessage({type:'SKIP_WAITING'});};
  const install=async()=>{if(!installPrompt)return;await installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice.outcome==='accepted')setInstallPrompt(null);};
  if(!offline&&!updateReady&&!installPrompt&&!showIosInstall)return null;
  return <div role="status" className="fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-background/95 p-3 shadow-xl backdrop-blur">
