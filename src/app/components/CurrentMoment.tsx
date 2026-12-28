@@ -147,7 +147,16 @@ export function CurrentMoment({
       </div>
 
       <div className="space-y-6">
-        {/* Planetary Hour */}
+        {planetaryHour.isFallback ? (
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+            <h4 className="font-semibold">Местное время сейчас</h4>
+            <p className="mt-2 text-sm leading-relaxed">
+              Для этой местности не удалось надёжно определить восход и закат. Поэтому планетарный час и рекомендации по его основе не показываются.
+              Остальные астрологические показатели рассчитаны отдельно.
+            </p>
+          </div>
+        ) : (
+        <>
         <div>
           <div
             className="p-5 rounded-2xl mb-3"
@@ -188,18 +197,13 @@ export function CurrentMoment({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl" style={{ background: 'var(--secondary)', border: '1px solid var(--border)' }}>
-          <h4 className="mb-3">Почему это персонально для вас</h4>
+        <details className="rounded-2xl border border-border p-5">
+          <summary className="cursor-pointer font-semibold">Почему это персонально для вас</summary>
           <ul className="space-y-2 opacity-80">
             {personalRecommendation.reasoning.slice(0, 4).map((reason) => (
               <li key={reason}>• {reason}</li>
             ))}
           </ul>
-          {planetaryHour.isFallback && (
-            <p className="mt-3 text-sm opacity-60">
-              Для этой широты восход/закат не найден, поэтому планетарные часы рассчитаны по равным гражданским интервалам.
-            </p>
-          )}
           {personalRecommendation.precision.level !== 'high' && (
             <div className="mt-3 text-sm opacity-70">
               {personalRecommendation.precision.notes.slice(0, 2).map((note) => (
@@ -207,8 +211,9 @@ export function CurrentMoment({
               ))}
             </div>
           )}
-        </div>
-
+        </details>
+        </>
+        )}
         {/* Current Nakshatra */}
         <div
           className="p-5 rounded-2xl"
@@ -223,14 +228,14 @@ export function CurrentMoment({
           </div>
           <p className="opacity-80 leading-relaxed">
             Управитель: {nakshatra?.lord}. Божество: {nakshatra?.deity}.
-            Это влияет на эмоциональный фон и интуицию прямо сейчас.
+            В традиции Джйотиш эту накшатру символически связывают с эмоциональным фоном и способом воспринимать происходящее.
           </p>
         </div>
       </div>
 
       <div className="mt-6 p-4 rounded-xl bg-accent/10 border border-accent/30">
         <p className="opacity-70">
-          💡 Эти данные обновляются каждую минуту. Используйте их для выбора подходящего момента для действий.
+          Лунные показатели обновляются каждую минуту. Подсказки по времени доступны только при надёжном расчёте местного восхода и заката.
         </p>
       </div>
     </div>

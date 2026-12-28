@@ -32,7 +32,7 @@ export interface PersonalRecommendationContext {
   currentChart: NatalChart;
   aspects: Aspect[];
   panchang: PanchangData;
-  planetaryHour: PlanetaryHourInfo;
+  planetaryHour: PlanetaryHourInfo | null;
 }
 
 const PLANET_AREAS: Record<string, { action: string; avoid: string; areas: string[] }> = {
@@ -131,11 +131,22 @@ export function getDataPrecision(profile: UserProfile): DataPrecisionInfo {
   }
 
   if (profile.timezoneAccuracy === 'estimated-longitude') {
-    notes.push('Часовой пояс рождения определён приблизительно по долготе: проверьте timezone для точной карты.');
+    notes.push('Часовой пояс места рождения оценён по долготе. Проверьте исторический часовой пояс на дату рождения: ошибка здесь сдвигает Асцендент и дома.');
+  } else if (profile.timezoneAccuracy === 'matched-region') {
+    notes.push('Часовой пояс места рождения выбран по примерной региональной зоне. Сверьте его с историческим временем города на дату рождения.');
+  }
+
+  if (profile.currentLocation) {
+    const updatedAt = Date.parse(profile.currentLocation.lastUpdated);
+    if (!Number.isFinite(updatedAt) || Date.now() - updatedAt > 7 * 24 * 60 * 60 * 1000) {
+      notes.push('Данные текущего местоположения устарели или не подтверждены. Обновите их, если вы переехали или путешествуете.');
+    }
   }
 
   if (profile.currentLocation?.timezoneAccuracy === 'estimated-longitude') {
-    notes.push('Часовой пояс текущего места определён приблизительно, поэтому планетарные часы могут требовать проверки.');
+    notes.push('Часовой пояс текущего места оценён по долготе. Проверьте его: местные часы и временные окна могут быть сдвинуты.');
+  } else if (profile.currentLocation?.timezoneAccuracy === 'matched-region') {
+    notes.push('Часовой пояс текущего места определён по региональной оценке. Проверьте его в настройках, особенно если вы рядом с границей часовых зон.');
   }
 
   if (uncertainty > 10 || notes.length >= 2) {
@@ -146,7 +157,7 @@ export function getDataPrecision(profile: UserProfile): DataPrecisionInfo {
     return { level: 'medium', notes };
   }
 
-  return { level: 'high', notes: ['Данные достаточны для уверенной персональной интерпретации.'] };
+  return { level: 'high', notes: ['Обязательные исходные данные заполнены. Это оценка полноты входных данных, а не точности предсказаний: астрологические выводы остаются символическими.'] };
 }
 
 export function getCurrentDashaForChart(natalChart: NatalChart, date: Date) {
@@ -268,6 +279,7 @@ export function generatePersonalRecommendations(
   const textBundle = composePersonalRecommendationText({
     precisionLevel: precision.level,
     hourPlanet,
+    hasPlanetaryHour: Boolean(planetaryHour),
     dashaPlanet: dasha.planet,
     antardashaPlanet: antardasha?.planet,
     hourAction: hourContext.action,

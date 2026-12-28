@@ -43,13 +43,15 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
   } = useGeocoding();
 
   const currentLocation = profile.currentLocation;
-  const usingBirthLocation = !currentLocation;
-  const timezoneAccuracy = currentLocation?.timezoneAccuracy ?? profile.timezoneAccuracy;
-  const timezoneAccuracyLabel = timezoneAccuracy === 'manual'
+  const usingBirthLocation = profile.currentLocationMode === 'birth';
+  const usingCurrentLocation = profile.currentLocationMode === 'current' && Boolean(currentLocation);
+  const timezoneAccuracy = usingCurrentLocation ? currentLocation?.timezoneAccuracy ?? profile.timezoneAccuracy : profile.timezoneAccuracy;
+  const timezoneAccuracyLabel = timezoneAccuracy === 'device'
+    ? '(часовой пояс устройства)' : timezoneAccuracy === 'manual'
     ? '(выбран вручную)'
     : timezoneAccuracy === 'estimated-longitude'
       ? '(приблизительно по долготе)'
-      : '(по региону)';
+      : '(примерно по региону — проверьте)';
   const visibleError = error || searchError;
 
   const clearDraft = () => {
@@ -79,6 +81,8 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
         }
 
         const timezoneInfo = getTimezoneInfoFromCoordinates(latitude, longitude);
+        const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const hasDeviceTimezone = isValidIanaTimezone(deviceTimezone);
         let placeName = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
 
         try {
@@ -89,12 +93,13 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
 
         const updatedProfile: UserProfile = {
           ...profile,
+          currentLocationMode: 'current',
           currentLocation: {
             place: placeName,
             latitude,
             longitude,
-            timezone: timezoneInfo.timezone,
-            timezoneAccuracy: timezoneInfo.accuracy,
+            timezone: hasDeviceTimezone ? deviceTimezone : timezoneInfo.timezone,
+            timezoneAccuracy: hasDeviceTimezone ? 'device' : timezoneInfo.accuracy,
             lastUpdated: new Date().toISOString(),
           },
         };
@@ -181,6 +186,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
 
     const updatedProfile: UserProfile = {
       ...profile,
+      currentLocationMode: 'current',
       currentLocation: {
         place: draft.place.trim(),
         latitude,
@@ -205,6 +211,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
     const updatedProfile: UserProfile = {
       ...profile,
       currentLocation: undefined,
+      currentLocationMode: 'birth',
     };
 
     try {
@@ -227,8 +234,7 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
       <div className="mb-6">
         <h3 className="mb-2">Текущее местоположение</h3>
         <p className="opacity-70 leading-relaxed">
-          Для точных расчётов транзитов, планетарных часов и панчанга укажите текущее местоположение.
-          Если оно не указано, используется место рождения.
+          Выберите место, для которого рассчитывать местное время, панчанг и планетарные часы. Если хотите использовать место рождения, подтвердите этот вариант отдельной кнопкой.
         </p>
       </div>
 
@@ -243,23 +249,23 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
           <MapPin className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div className="flex-1">
             <p className="mb-1">
-              {usingBirthLocation ? 'Используется место рождения' : 'Текущее местоположение установлено'}
+              {usingBirthLocation ? 'Используется выбранное место рождения' : usingCurrentLocation ? 'Текущее местоположение подтверждено' : currentLocation ? 'Место сохранено, но ещё не подтверждено' : 'Место рождения не выбрано для текущих расчётов'}
             </p>
             <p className="opacity-70">
-              {usingBirthLocation
+              {usingBirthLocation || !currentLocation
                 ? `${profile.birthPlace} (${profile.latitude.toFixed(4)}, ${profile.longitude.toFixed(4)})`
                 : `${currentLocation.place} (${currentLocation.latitude.toFixed(4)}, ${currentLocation.longitude.toFixed(4)})`}
             </p>
             <p className="opacity-60 mt-1">
-              Часовой пояс: {usingBirthLocation ? profile.timezone : currentLocation.timezone} {timezoneAccuracyLabel}
+              Часовой пояс: {usingBirthLocation || !currentLocation ? profile.timezone : currentLocation.timezone} {timezoneAccuracyLabel}
             </p>
-            {currentLocation && (
+            {usingCurrentLocation && currentLocation && (
               <p className="opacity-60 mt-2">
                 Обновлено: {new Date(currentLocation.lastUpdated).toLocaleString('ru-RU')}
               </p>
             )}
           </div>
-          {currentLocation && (
+          {usingCurrentLocation && currentLocation && (
             <button
               type="button"
               onClick={handleReset}
@@ -372,6 +378,14 @@ export function LocationSettings({ profile, onUpdate }: LocationSettingsProps) {
                 ))}
               </div>
             )}
+
+            <p className="text-xs opacity-60 leading-relaxed">
+              Поиск выполняется только после нажатия кнопки, без автоподсказок. Данные:
+              {' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">© OpenStreetMap contributors</a>.
+              {' '}
+              <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noreferrer" className="underline">Условия использования поиска</a>.
+            </p>
 
             {draft.selectedFromSearch && (
               <div className="p-3 rounded-xl bg-accent/10 border border-accent/30">

@@ -39,13 +39,14 @@ export interface UserProfile {
   longitude: number;
   timezone: string;
   timeUncertainty?: number;
-  timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual';
+  timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual' | 'device';
+  currentLocationMode?: 'current' | 'birth';
   currentLocation?: {
     place: string;
     latitude: number;
     longitude: number;
     timezone: string;
-    timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual';
+    timezoneAccuracy?: 'matched-region' | 'estimated-longitude' | 'manual' | 'device';
     lastUpdated: string;
   };
   relatives?: Relative[];
@@ -655,7 +656,7 @@ function validateArchiveData(value: Record<string, unknown>): UserArchiveData | 
 }
 
 function isTimezoneAccuracy(value: unknown): value is NonNullable<UserProfile['timezoneAccuracy']> {
-  return value === 'matched-region' || value === 'estimated-longitude' || value === 'manual';
+  return value === 'matched-region' || value === 'estimated-longitude' || value === 'manual' || value === 'device';
 }
 
 function readString(source: Record<string, unknown>, key: string): string | null {
@@ -758,6 +759,11 @@ export function validateUserProfile(value: unknown): UserProfile | null {
 
   const currentLocation = normalizeCurrentLocation(source.currentLocation);
   if (currentLocation) profile.currentLocation = currentLocation;
+  if (source.currentLocationMode === 'birth') {
+    profile.currentLocationMode = 'birth';
+  } else if (source.currentLocationMode === 'current' && currentLocation) {
+    profile.currentLocationMode = 'current';
+  }
 
   const relatives = normalizeRelatives(source.relatives);
   if (relatives) profile.relatives = relatives;

@@ -25,7 +25,7 @@ export interface AstroInfluenceContext {
   currentChart: NatalChart;
   aspects: Aspect[];
   panchang: PanchangData;
-  planetaryHour: PlanetaryHourInfo;
+  planetaryHour: PlanetaryHourInfo | null;
 }
 
 export function getPanchangSignal(panchang: PanchangData): PanchangSignal {
@@ -53,7 +53,7 @@ export function buildAstroInfluenceFacts(context: AstroInfluenceContext): AstroI
     strongestAspect: aspects[0] ?? null,
     currentMoonSign: currentMoon.signName,
     currentMoonHouse,
-    planetaryHourPlanet: planetaryHour.planet,
+    planetaryHourPlanet: planetaryHour?.planet ?? dasha.planet,
     panchangSignal: getPanchangSignal(panchang),
     isDifficultYoga: DIFFICULT_YOGAS.has(panchang.yoga.name),
     isSupportiveYoga: SUPPORTIVE_YOGAS.has(panchang.yoga.name),

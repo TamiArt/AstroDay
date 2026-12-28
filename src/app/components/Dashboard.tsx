@@ -1,13 +1,12 @@
 // [РЕФАКТОРИНГ] Использован хук useAstroCalculations и переиспользуемые компоненты
 import { lazy, Suspense, useEffect, useState, type ChangeEvent } from 'react';
-import { Heart, Info, Download, Trash2, Sparkles, Upload } from 'lucide-react';
+import { Heart, Info, Download, Trash2, Sparkles, Upload, ChevronUp } from 'lucide-react';
 import { UserProfile, exportData, restoreUserArchive, saveDailyFeedback } from '../utils/storage';
 import { useAstroCalculations } from '../hooks/useAstroCalculations';
 import { ErrorDisplay } from './common/ErrorDisplay';
 import { LoadingSpinner } from './common/LoadingSpinner';
 import { GlassCard } from './common/GlassCard';
 import { LocationBadge } from './LocationBadge';
-import { LocationFallbackWarning } from './LocationFallbackWarning';
 import { initDB, cleanupOldForecasts } from '../utils/indexedDB';
 import { precalculateForecasts } from '../utils/forecastCalculations';
 import { formatDateKey } from '../utils/dateUtils';
@@ -24,6 +23,8 @@ const PanchangWidget = lazy(() => import('./PanchangWidget').then(module => ({ d
 const RemediesLibrary = lazy(() => import('./RemediesLibrary').then(module => ({ default: module.RemediesLibrary })));
 const HomeAssistant = lazy(() => import('./HomeAssistant').then(module => ({ default: module.HomeAssistant })));
 const Palmistry = lazy(() => import('./Palmistry').then(module => ({ default: module.Palmistry })));
+const JyotishReference = lazy(() => import('./JyotishReference').then(module => ({ default: module.JyotishReference })));
+const UnifiedAssistant = lazy(() => import('./UnifiedAssistant').then(module => ({ default: module.UnifiedAssistant })));
 
 interface DashboardProps {
   profile: UserProfile;
@@ -31,14 +32,16 @@ interface DashboardProps {
   onProfileUpdate?: (profile: UserProfile) => void;
 }
 
-type DashboardView = 'dayoverview' | 'overview' | 'home' | 'panchang' | 'natalchart' | 'remedies' | 'calendar' | 'now' | 'settings' | 'palmistry';
+type DashboardView = 'dayoverview' | 'overview' | 'home' | 'panchang' | 'natalchart' | 'remedies' | 'calendar' | 'now' | 'settings' | 'palmistry' | 'reference' | 'assistant';
 
 const NAV_ITEMS: Array<{ id: DashboardView; label: string }> = [
-  { id: 'dayoverview', label: 'Обзор дня' },
   { id: 'overview', label: 'Сегодня' },
+  { id: 'dayoverview', label: 'Обзор дня' },
   { id: 'home', label: 'Дом' },
   { id: 'panchang', label: 'Панчанг' },
   { id: 'natalchart', label: 'Натальная карта' },
+  { id: 'reference', label: 'Справочник' },
+  { id: 'assistant', label: 'Помощник' },
   { id: 'palmistry', label: 'Хиромантия' },
   { id: 'remedies', label: 'Упайи' },
   { id: 'calendar', label: 'Календарь' },
@@ -55,13 +58,19 @@ function ViewFallback() {
 }
 
 export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps) {
-  const [selectedView, setSelectedView] = useState<DashboardView>('dayoverview');
+  const [selectedView, setSelectedView] = useState<DashboardView>('overview');
   const [showDeepDive, setShowDeepDive] = useState(false);
   const [dailyMood, setDailyMood] = useState<number | null>(null);
   const [isPrecalculating, setIsPrecalculating] = useState(false);
   const [precalculateProgress, setPrecalculateProgress] = useState({ current: 0, total: 0 });
 
   const currentDate = new Date();
+
+  useEffect(() => {
+    const openReference = () => setSelectedView('reference');
+    window.addEventListener('astroday:open-reference', openReference);
+    return () => window.removeEventListener('astroday:open-reference', openReference);
+  }, []);
 
   // [ДОБАВЛЕНО] Инициализация IndexedDB и предвычисление прогнозов при старте
   useEffect(() => {
@@ -102,12 +111,13 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
     favorableWindows,
     isLoading,
     error,
+    calculationWarnings,
     retry
   } = useAstroCalculations(profile);
 
   const handleMoodSelect = (mood: number) => {
     try {
-      saveDailyFeedback({ date: formatDateKey(currentDate), mood });
+      saveDailyFeedback({ date: formatDateKey(currentDate, currentTimezone), mood });
       setDailyMood(mood);
     } catch (storageError) {
       const message = storageError instanceof Error ? storageError.message : 'Не удалось сохранить настроение.';
@@ -165,9 +175,12 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
     );
   }
 
-  const currentLat = profile.currentLocation?.latitude ?? profile.latitude;
-  const currentLon = profile.currentLocation?.longitude ?? profile.longitude;
-  const currentTimezone = profile.currentLocation?.timezone ?? profile.timezone;
+  const usingBirthLocation = profile.currentLocationMode === 'birth';
+  const usingCurrentLocation = profile.currentLocationMode === 'current' && Boolean(profile.currentLocation);
+  const currentLat = usingBirthLocation ? profile.latitude : (usingCurrentLocation ? profile.currentLocation!.latitude : 0);
+  const currentLon = usingBirthLocation ? profile.longitude : (usingCurrentLocation ? profile.currentLocation!.longitude : 0);
+  const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const currentTimezone = usingBirthLocation ? profile.timezone : (usingCurrentLocation ? profile.currentLocation!.timezone : (deviceTimezone || profile.timezone));
 
   return (
     <div className="min-h-screen pb-20">
@@ -187,7 +200,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               Привет, {profile.name}!
             </h1>
             <p className="opacity-70 mt-1">
-              {currentDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
+              {currentDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: currentTimezone })}
             </p>
           </div>
 
@@ -210,7 +223,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
       {/* Navigation */}
       <div className="max-w-6xl mx-auto px-6 mb-6">
         <div
-          className="inline-flex rounded-2xl p-1 gap-1"
+          className="flex flex-wrap w-fit max-w-full rounded-2xl p-1 gap-1"
           style={{
             background: 'var(--glass-bg)',
             border: '1px solid var(--glass-border)'
@@ -220,7 +233,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
             <button
               key={view.id}
               onClick={() => setSelectedView(view.id)}
-              className={`px-6 py-3 rounded-xl transition-all ${
+              className={`px-4 sm:px-6 py-3 rounded-xl transition-all whitespace-nowrap ${
                 selectedView === view.id
                   ? 'bg-primary text-primary-foreground shadow-lg'
                   : 'hover:bg-secondary/50'
@@ -242,16 +255,29 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               currentChart={currentChart}
               aspects={aspects}
               panchang={panchang}
+              timezone={currentTimezone}
             />
           </Suspense>
         )}
 
-        {/* [ДОБАВЛЕНО] Предупреждение о фолбэке на место рождения */}
-        {selectedView === 'overview' && !profile.currentLocation && (
-          <LocationFallbackWarning
-            birthPlace={profile.birthPlace}
-            onSetLocation={() => setSelectedView('settings')}
-          />
+        {selectedView === 'overview' && calculationWarnings.length > 0 && (
+          <GlassCard variant="accent" className="mb-4">
+            <div className="space-y-2">
+              <p className="font-semibold">Что важно знать о точности сегодняшнего расчёта</p>
+              {calculationWarnings.map((warning) => (
+                <p key={warning} className="text-sm leading-relaxed opacity-80">{warning}</p>
+              ))}
+              {profile.currentLocationMode !== 'birth' && !profile.currentLocation && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedView('settings')}
+                  className="mt-1 rounded-xl border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
+                >
+                  Указать текущее местоположение
+                </button>
+              )}
+            </div>
+          </GlassCard>
         )}
 
         {selectedView === 'overview' && (
@@ -267,21 +293,35 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               planetaryHourInfo={planetaryHourInfo}
               favorableWindows={favorableWindows}
               onDeepDive={() => setShowDeepDive(true)}
-              isAwayFromBirthPlace={!!profile.currentLocation}
-              currentLocation={profile.currentLocation?.place}
+              isAwayFromBirthPlace={usingCurrentLocation}
+              currentLocation={usingCurrentLocation ? profile.currentLocation?.place : undefined}
             />
           </Suspense>
         )}
 
         {selectedView === 'panchang' && (
           <Suspense fallback={<ViewFallback />}>
-            <PanchangWidget panchang={panchang} />
+            <PanchangWidget
+              panchang={panchang}
+              date={currentDate}
+              timezone={currentTimezone}
+/>
           </Suspense>
         )}
 
         {selectedView === 'natalchart' && (
           <Suspense fallback={<ViewFallback />}>
-            <NatalChartDetailed natalChart={natalChart} profile={profile} />
+            <NatalChartDetailed natalChart={natalChart} profile={profile} currentMoment={currentChart.date} />
+          </Suspense>
+        )}
+
+        {selectedView === 'reference' && (
+          <Suspense fallback={<ViewFallback />}><JyotishReference /></Suspense>
+        )}
+
+        {selectedView === 'assistant' && (
+          <Suspense fallback={<ViewFallback />}>
+            <UnifiedAssistant profile={profile} natalChart={natalChart} currentChart={currentChart} panchang={panchang} planetaryHour={planetaryHour} />
           </Suspense>
         )}
 
@@ -339,7 +379,24 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
           </>
         )}
 
-        {selectedView === 'now' && (
+        {selectedView === 'now' && !profile.currentLocation && profile.currentLocationMode !== 'birth' && (
+          <GlassCard variant="accent">
+            <h2 className="font-semibold">Укажите, где вы сейчас находитесь</h2>
+            <p className="mt-2 text-sm leading-relaxed opacity-80">
+              Для расчёта текущего планетарного часа нужны координаты места, где вы находитесь, и его часовой пояс.
+              Приложение не будет подменять их местом рождения.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedView('settings')}
+              className="mt-4 rounded-xl border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
+            >
+              Настроить местоположение
+            </button>
+          </GlassCard>
+        )}
+
+        {selectedView === 'now' && (profile.currentLocation || profile.currentLocationMode === 'birth') && (
           <Suspense fallback={<ViewFallback />}>
             <CurrentMoment
               profile={profile}
@@ -519,6 +576,15 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
           />
         </Suspense>
       )}
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="Наверх страницы"
+        title="Наверх"
+        className="fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <ChevronUp className="h-5 w-5" />
+      </button>
     </div>
   );
 }

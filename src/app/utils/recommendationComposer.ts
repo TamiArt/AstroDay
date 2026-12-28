@@ -11,6 +11,7 @@ interface RecommendationTone {
 export interface RecommendationTextInput {
   precisionLevel: RecommendationPrecisionLevel;
   hourPlanet: string;
+  hasPlanetaryHour?: boolean;
   dashaPlanet: string;
   antardashaPlanet?: string;
   hourAction: string;
@@ -77,7 +78,7 @@ function buildAvoidRecommendation(input: RecommendationTextInput): string {
 function buildReasoning(input: RecommendationTextInput): string[] {
   const reasoning = [
     `Главный период: ${getPlanetName(input.dashaPlanet)}${input.antardashaPlanet ? `, под-период ${getPlanetName(input.antardashaPlanet)}` : ''}.`,
-    `Планетарный час ${getPlanetName(input.hourPlanet)} традиционно связывают с темой: ${input.hourAction}.`,
+    ...(input.hasPlanetaryHour === false ? [] : [`Планетарный час ${getPlanetName(input.hourPlanet)} традиционно связывают с темой: ${input.hourAction}.`]),
     input.panchangFocus,
     energyAction(input.energyLevel),
   ];

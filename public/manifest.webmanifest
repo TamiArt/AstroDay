@@ -1,7 +1,8 @@
 {
   "name": "AstroDay",
   "short_name": "AstroDay",
-  "description": "Персональное веб-приложение астрологии",
+  "description": "Персональный навигатор Джйотиш: натальная карта, панчанг и рекомендации на день.",
+  "orientation": "portrait-primary",
   "scope": "/",
   "start_url": "/",
   "display": "standalone",
@@ -12,7 +13,7 @@
       "src": "/iconasto192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/iconasto512.png",
