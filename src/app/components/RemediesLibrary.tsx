@@ -1,3 +1,4 @@
+import { ReadingDetails } from './common/ReadingDetails';
 import { useState } from 'react';
 import { Search, Clock, Home, MapPin, Users, Sparkles } from 'lucide-react';
 import { UPAYAS, Upaya } from '../utils/remedies';
@@ -51,7 +52,7 @@ export function RemediesLibrary() {
       >
         <h2 className="mb-2">Библиотека упай</h2>
         <p className="opacity-70">
-          Упайи — традиционные символические практики Джйотиш: например, благотворительность, повторение мантр или личные ритуалы. Они могут служить способом сосредоточиться на выбранной теме, но приложение не может подтвердить, что такие действия меняют влияние планет или гарантируют результат. Выбирайте только безопасные и добровольные практики.
+          Упайи — добровольные символические практики: мантры, благотворительность, личные ритуалы. Это способ сосредоточиться на теме, не доказанный способ изменить влияние планет.
         </p>
       </div>
 
@@ -229,7 +230,7 @@ export function RemediesLibrary() {
                   <p className="leading-relaxed">{upaya.action}</p>
                 </div>
 
-                <div>
+                <ReadingDetails title="Смысл и происхождение практики"><div>
                   <p className="mb-1 opacity-60">Откуда это:</p>
                   <p className="leading-relaxed opacity-80">{upaya.why}</p>
                 </div>
@@ -237,7 +238,7 @@ export function RemediesLibrary() {
                 <div>
                   <p className="mb-1 opacity-60">Зачем:</p>
                   <p className="leading-relaxed opacity-80">{upaya.effect}</p>
-                </div>
+                </div></ReadingDetails>
 
                 <div>
                   <p className="mb-1 opacity-60">Как часто:</p>

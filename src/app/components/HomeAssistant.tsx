@@ -1,3 +1,4 @@
+import { ReadingDetails } from './common/ReadingDetails';
 import { useMemo, useState } from 'react';
 import { GlassCard } from './common/GlassCard';
 import { UserProfile, HomeRoomRect } from '../utils/storage';
@@ -37,30 +38,30 @@ export function HomeAssistant({ profile, natalChart, currentChart: _currentChart
         <div className="space-y-4">
           <h2 className="text-2xl font-semibold">Дом</h2>
           <p className="opacity-70">
-            Инструменты для дома: отдельные традиции Багуа (фэн-шуй) и Васту. В редакторе плана можно наложить компасную сетку Васту, отметить входы, окна, санузлы и препятствия. Астрологические подсказки не определяют географические направления.
+            Выберите цель, отметьте север на плане, затем проверьте комнаты. Начинайте с простых изменений, делающих дом удобнее.
           </p>
           <p className="text-sm opacity-70">
-            План квартиры, калибровка и отметки прогресса хранятся в этом браузере. Для определения севера приложение может запросить геопозицию устройства.
+            План и прогресс сохраняются в браузере. Для определения севера может понадобиться геопозиция.
           </p>
           {precision.level !== 'high' && (
             <div className="rounded-2xl border border-yellow-400/40 bg-yellow-500/10 p-4 text-sm text-yellow-900">
-              Рекомендации приблизительные из-за неточного времени рождения или нестабильного timezone.
+              Рекомендации приблизительные: проверьте время рождения и часовой пояс.
             </div>
           )}
-          <div className="grid gap-4 md:grid-cols-3">
+          <ReadingDetails title="Астрологические подсказки для дома"><p className="text-xs">Багуа (фэн-шуй) и Васту — отдельные традиции. Астрология не определяет географический север.</p><div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-2xl p-4 bg-secondary border border-border">
-              <p className="text-sm opacity-70">Даша</p>
+              <p className="text-sm opacity-70">Жизненный период (Даша)</p>
               <p className="font-semibold mt-2">{recommendations.primaryNote}</p>
             </div>
             <div className="rounded-2xl p-4 bg-secondary border border-border">
-              <p className="text-sm opacity-70">Панчанг</p>
+              <p className="text-sm opacity-70">Лунный календарь (Панчанг)</p>
               <p className="font-semibold mt-2">{recommendations.panchangNote}</p>
             </div>
             <div className="rounded-2xl p-4 bg-secondary border border-border">
               <p className="text-sm opacity-70">Планетарный час</p>
               <p className="font-semibold mt-2">{recommendations.planetaryHourNote}</p>
             </div>
-          </div>
+          </div></ReadingDetails>
         </div>
       </GlassCard>
 

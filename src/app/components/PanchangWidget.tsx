@@ -1,3 +1,4 @@
+import { ReadingDetails } from './common/ReadingDetails';
 import { useState } from 'react';
 import { Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { PanchangData } from '../utils/panchang';
@@ -75,7 +76,7 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
       summary: `Показывает, какая часть лунного месяца идёт сейчас. Сегодня — ${tithiPhase} Луны.`,
       meaningLabel: 'Символический смысл',
       meaning: tithiMeaning,
-      details: 'Титхи рассчитывают по угловому расстоянию между Солнцем и Луной. В лунном месяце 30 титхи: 15 приходятся на период растущей Луны и 15 — на период убывающей. Экадаши — одиннадцатый титхи каждой половины месяца; в традиции его связывают с постом и духовными практиками.',
+      details: 'Титхи рассчитывают по угловому расстоянию между Солнцем и Луной. В лунном месяце 30 титхи: 15 приходятся на период растущей Луны и 15 — на период убывающей. Экадаши — одиннадцатый титхи каждой половины месяца; в традиции его связывают с духовными практиками.',
     },
     {
       id: 'nakshatra',
@@ -148,7 +149,7 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
         <p className="mt-1 text-xl font-semibold capitalize">{dateLabel}</p>
         <p className="mt-1 text-sm font-medium capitalize opacity-70">{weekdayLabel}</p>
         <p className="mt-3 text-sm leading-relaxed opacity-70">
-          Панчанг — традиционный индийский календарь. Он описывает день с помощью пяти показателей.
+          Индийский лунно-солнечный календарь: пять показателей на выбранный момент.
         </p>
         <p className="mt-2 text-xs opacity-60">Расчёт на {timeLabel} · местное время выбранного места</p>
       </header>
@@ -156,9 +157,7 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
       <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5" aria-labelledby="panchang-day-theme">
         <p className="text-xs font-semibold uppercase tracking-wide opacity-60">Общий смысл дня</p>
         <h3 id="panchang-day-theme" className="mt-2 text-2xl font-semibold">{panchang.tithi.meaning}</h3>
-        <p className="mt-2 text-sm leading-relaxed opacity-80">
-          В традиционной символике этот титхи связывают с темой «{tithiMeaning}». Это один из ориентиров Панчанга, а не характеристика всех событий дня.
-        </p>
+
 
         <div className="mt-4">
           <h4 className="text-sm font-semibold">Дополнительные оттенки</h4>
@@ -175,7 +174,7 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
         <div className="mt-4 rounded-xl bg-background/60 p-4">
           <h4 className="font-semibold">Как использовать эту информацию?</h4>
           <p className="mt-1 text-sm leading-relaxed">
-            Выбери одно-два посильных дела. Например, удели время спокойным практикам, отдыху или тому, что помогает навести порядок в мыслях. Учитывай свои планы и реальные обстоятельства.
+            Выберите одно-два посильных дела с учётом ваших планов и обстоятельств.
           </p>
         </div>
         <p className="mt-3 text-xs leading-relaxed opacity-65">
@@ -209,11 +208,11 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 font-semibold">
                         {index + 1}. {item.title}
-                        <TermTooltip term={item.term} />
+
                       </span>
                       <span className="mt-1 block text-sm opacity-70">{item.question}</span>
                       <span className="mt-3 block text-lg font-semibold">{item.value}</span>
-                      <span className="mt-1 block text-sm leading-relaxed opacity-75">{item.summary}</span>
+                      <span className="mt-1 block text-sm leading-relaxed">{item.meaningLabel}: {item.meaning}</span>
                     </span>
                     <span className="shrink-0 pt-1 opacity-55" aria-hidden="true">
                       {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
@@ -224,8 +223,8 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
                 {isExpanded && (
                   <div id={`panchang-details-${item.id}`} className="mt-4 space-y-3 border-t border-border pt-4">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide opacity-55">Что это значит?</p>
-                      <p className="mt-1 text-sm leading-relaxed">{item.details}</p>
+                      <p className="text-xs font-semibold opacity-75">Как это рассчитывается <TermTooltip term={item.term} /></p>
+                      <p className="mt-1 text-sm">{item.summary}</p><p className="mt-2 text-sm leading-relaxed">{item.details}</p>
                     </div>
                     <div className="rounded-xl bg-background/60 p-3">
                       <p className="text-xs font-semibold uppercase tracking-wide opacity-55">{item.meaningLabel}</p>
@@ -239,8 +238,7 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border p-5" aria-labelledby="panchang-cheatsheet">
-        <h3 id="panchang-cheatsheet" className="font-semibold">Пять частей — пять вопросов</h3>
+      <ReadingDetails title="Шпаргалка: пять частей календаря">
         <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <li><strong>Титхи:</strong> какой сейчас лунный день?</li>
           <li><strong>Накшатра:</strong> где находится Луна на звёздном пути?</li>
@@ -251,14 +249,14 @@ export function PanchangWidget({ panchang, date, timezone }: PanchangWidgetProps
         <p className="mt-3 text-xs leading-relaxed opacity-65">
           Запомни: титхи — это лунный день, а карана — его половина. Остальные три показателя описывают другие стороны календарного дня.
         </p>
-      </section>
+      </ReadingDetails>
 
       <div className="rounded-xl border border-accent/30 bg-accent/10 p-4">
         <div className="flex gap-3">
           <Info className="mt-0.5 h-5 w-5 shrink-0" />
           <div className="text-sm leading-relaxed opacity-80">
             <p>
-              Панчанг используют в традиции Джйотиш как один из ориентиров при выборе времени для дел. Например, Пурниму (полнолуние) связывают с завершением, а Экадаши — с постом и духовными практиками.
+              Панчанг используют в традиции Джйотиш как один из ориентиров при выборе времени для дел. Например, Пурниму (полнолуние) связывают с завершением, а Экадаши — с духовными практиками.
             </p>
             <p className="mt-2 text-xs opacity-75">
               Значения титхи, накшатры, йоги и караны могут меняться в течение суток. Сейчас приложение показывает расчёт на указанное местное время; точные интервалы смены этих показателей пока не отображаются. Панчанг — культурная традиция, а не научно подтверждённый способ предсказывать результат.

@@ -1,3 +1,4 @@
+import { ReadingDetails } from '../common/ReadingDetails';
 import { useMemo, useState } from 'react';
 import { ChevronDown, Orbit, ShieldAlert } from 'lucide-react';
 import type { NatalChart as NatalChartType } from '../../utils/astrology';
@@ -44,15 +45,16 @@ const ASPECT_MEANINGS: Record<string, string> = {
 const ru = (planet: string) => PLANETS[planet] ?? planet;
 const houseMeaning = (house: number | null) => house ? HOUSE_MEANINGS[house] : 'жизненная сфера пока не определена';
 
-function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
-  return <section className="space-y-3"><div className="flex items-center justify-between"><h3 className="text-base font-semibold text-gray-900">{title}</h3>{count !== undefined && <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">{count}</span>}</div>{children}</section>;
+function Section({ title, count, children, detailed = false }: { title: string; count?: number; children: React.ReactNode; detailed?: boolean }) {
+  const heading = count === undefined ? title : title + ' (' + count + ')';
+  return detailed ? <ReadingDetails title={heading}>{children}</ReadingDetails> : <section className="space-y-3"><h3 className="text-base font-semibold text-gray-900">{heading}</h3>{children}</section>;
 }
 function PositionCard({ item }: { item: TransitHousePosition }) {
   return <article className="rounded-lg border border-gray-200 bg-white p-3">
     <p className="font-semibold text-gray-900">{item.planetName}</p>
-    <p className="text-sm text-gray-700">{item.sign} {item.degree.toFixed(2)}°</p>
-    <p className="mt-1 text-sm font-medium text-indigo-700">{item.natalHouse}-й дом вашей карты</p>
-    <p className="mt-2 text-sm leading-relaxed text-gray-700">Сейчас эта планета проходит по сфере «{houseMeaning(item.natalHouse)}». В астрологической трактовке это делает её темы — {PLANET_MEANINGS[item.planet]} — более заметными в повседневных обстоятельствах.</p>
+    <p className="mt-1 text-sm font-medium text-indigo-700">{houseMeaning(item.natalHouse)}</p>
+    <p className="mt-2 text-sm text-gray-700">Символическая тема: {PLANET_MEANINGS[item.planet]}.</p>
+    <ReadingDetails title="Положение сейчас"><p className="text-xs text-gray-700">{item.sign} {item.degree.toFixed(2)}° · {item.natalHouse}-й дом вашей карты</p></ReadingDetails>
   </article>;
 }
 function AspectCard({ item }: { item: TransitNatalAspect }) {
@@ -96,36 +98,37 @@ function AreaCard({ area }: { area: TransitLifeArea }) {
 function TransitReport({ report, timezone }: { report: TransitAnalysisReport; timezone: string }) {
   const [showMethod, setShowMethod] = useState(false);
   const [showAllAreas, setShowAllAreas] = useState(false);
-  const visibleAreas = showAllAreas ? report.lifeAreas : report.lifeAreas.slice(0, 6);
+  const otherAreas = report.lifeAreas.filter(area => !area.repeated);
+  const visibleAreas = showAllAreas ? otherAreas : otherAreas.slice(0, 6);
   return <div className="space-y-6">
     <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
       <h3 className="font-semibold text-gray-900">Что такое транзит и как читать этот раздел</h3>
-      <p className="mt-1 text-sm text-gray-700">Транзит — это текущее положение планеты на небе. Приложение сравнивает его с вашей картой рождения и показывает символические связи с домами и планетами. Это астрологическая модель для размышления, а не научный прогноз и не обещание событий.</p>
+      <p className="mt-1 text-sm text-gray-700">Транзит — положение планеты сейчас по отношению к вашей карте рождения. Ниже — выделенные темы жизни, а не обещание событий.</p>
     </div>
     <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
       <h3 className="font-semibold text-gray-900">Как читать текущие периоды <TermTooltip term="dasha" /></h3>
-      <p className="mt-1 text-sm text-gray-700"><strong>Махадаша</strong> — большой жизненный период, задающий общий фон. <strong>Антардаша</strong> — более короткий этап внутри него. <strong>Пратьянтардаша</strong> — ещё более короткий подпериод, который уточняет текущий отрезок времени. Все три уровня перекрываются по времени и рассматриваются вместе. Они не означают три отдельных события.</p>
+      <p className="mt-1 text-sm text-gray-700">Большой период, его подпериод и короткий этап рассматриваются вместе. Это не три отдельных события.</p>
     </div>
     <div className="grid gap-3 md:grid-cols-3">
       <div className="rounded-xl border border-purple-100 bg-purple-50 p-4"><p className="text-xs font-semibold uppercase text-purple-700">Большой период — Махадаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.mahadasha}</p><p className="text-xs text-gray-600">До {formatDate(report.dasha.mahadashaEnd, timezone)}</p></div>
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-4"><p className="text-xs font-semibold uppercase text-blue-700">Подпериод — Антардаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.antardasha ?? 'Не определена'}</p><p className="text-xs text-gray-600">Уточняет большой период</p>{report.dasha.antardashaEnd && <p className="mt-1 text-xs text-gray-600">До {formatDate(report.dasha.antardashaEnd, timezone)}</p>}</div>
       <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4"><p className="text-xs font-semibold uppercase text-indigo-700">Короткий подпериод — Пратьянтардаша</p><p className="mt-1 text-lg font-bold text-gray-900">{report.dasha.pratyantardasha ?? 'Не определена'}</p><p className="text-xs text-gray-600">Уточняет ближайший отрезок</p>{report.dasha.pratyantardashaEnd && <p className="mt-1 text-xs text-gray-600">До {formatDate(report.dasha.pratyantardashaEnd, timezone)}</p>}</div>
     </div>
-    <Section title="Где сейчас сосредоточено внимание по транзитам" count={report.positions.length}>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{report.positions.map((item) => <PositionCard key={item.planet} item={item}/>)}</div>
-    </Section>
-    <Section title="Что означают конкретные аспекты планет" count={report.aspects.length}>
-      {report.aspects.length ? <div className="space-y-2">{report.aspects.map((item, index) => <AspectCard key={index} item={item}/>)}</div> : <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">Сейчас нет точных градусных аспектов в пределах орбисов этой системы. Это не означает отсутствия любых жизненных изменений.</p>}
-    </Section>
-    <Section title="Когда транзит затрагивает управителя дома" count={report.houseLordHits.length}>
-      {report.houseLordHits.length ? <div className="space-y-2">{report.houseLordHits.map((item, index) => <LordHitCard key={index} item={item}/>)}</div> : <p className="text-sm text-gray-600">На этот момент прямых связей с управителями домов по выбранным правилам не обнаружено.</p>}
-    </Section>
     <Section title="Темы, которые одновременно выделены Дашей и транзитами" count={report.repeatedThemes.length}>
       {report.repeatedThemes.length ? <div className="grid gap-3 md:grid-cols-2">{report.lifeAreas.filter((area) => area.repeated).map((area) => <AreaCard key={area.id} area={area}/>)}</div> : <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">Сейчас нет сфер, которые одновременно отмечены активными периодами Даши и транзитами. Это не означает, что в этих сферах ничего не происходит.</p>}
     </Section>
-    <Section title="Другие затронутые жизненные сферы" count={report.lifeAreas.length}>
+    <Section title="Другие затронутые жизненные сферы" count={otherAreas.length}>
       <div className="grid gap-3 md:grid-cols-2">{visibleAreas.map((area) => <AreaCard key={area.id} area={area}/>)}</div>
-      {report.lifeAreas.length > 6 && <button type="button" onClick={() => setShowAllAreas((value) => !value)} className="text-sm font-semibold text-indigo-700 hover:text-indigo-900">{showAllAreas ? 'Свернуть' : 'Показать все сферы'}</button>}
+      {otherAreas.length > 6 && <button type="button" onClick={() => setShowAllAreas((value) => !value)} className="text-sm font-semibold text-indigo-700 hover:text-indigo-900">{showAllAreas ? 'Свернуть' : 'Показать все сферы'}</button>}
+    </Section>
+    <Section detailed title="Положения планет: где сосредоточено внимание" count={report.positions.length}>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{report.positions.map((item) => <PositionCard key={item.planet} item={item}/>)}</div>
+    </Section>
+    <Section detailed title="Связи между планетами (аспекты)" count={report.aspects.length}>
+      {report.aspects.length ? <div className="space-y-2">{report.aspects.map((item, index) => <AspectCard key={index} item={item}/>)}</div> : <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">Сейчас нет точных градусных аспектов в пределах орбисов этой системы. Это не означает отсутствия любых жизненных изменений.</p>}
+    </Section>
+    <Section detailed title="Связи с управителями домов" count={report.houseLordHits.length}>
+      {report.houseLordHits.length ? <div className="space-y-2">{report.houseLordHits.map((item, index) => <LordHitCard key={index} item={item}/>)}</div> : <p className="text-sm text-gray-600">На этот момент прямых связей с управителями домов по выбранным правилам не обнаружено.</p>}
     </Section>
     <details className="rounded-xl border border-amber-200 bg-amber-50 p-4">
       <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-amber-900"><ShieldAlert className="h-4 w-4"/>Ограничения и точность интерпретации</summary>

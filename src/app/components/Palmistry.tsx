@@ -102,10 +102,10 @@ export function Palmistry() {
     <div className="space-y-6">
       <GlassCard>
         <div className="space-y-3">
-          <p className="text-xs uppercase tracking-wider text-primary font-semibold">Отдельный раздел</p>
+
           <h2 className="text-2xl font-semibold">Хиромантия: анализ обеих рук</h2>
-          <p className="text-sm opacity-75">Сравните ведущую и неведущую ладони, загрузите фотографии и отметьте видимые особенности четырёх основных линий. Интерпретации основаны на традиционных символических трактовках хиромантии.</p>
-          <p className="text-xs rounded-xl border border-border bg-secondary p-3">Важно: хиромантия не является научным методом оценки личности или предсказания будущего. По линиям нельзя определять срок жизни, диагнозы, беременность, финансовый успех или судьбу отношений. Приложение не распознаёт линии автоматически: сейчас фото служит визуальной опорой, а наблюдения выбирает пользователь.</p>
+          <p className="text-sm opacity-75">1. Выберите ведущую руку. 2. Загрузите фото. 3. Отметьте видимые линии и сравните трактовки.</p>
+          <p className="text-xs rounded-xl border border-border bg-secondary p-3">Фото — подсказка, линии вы отмечаете сами. Хиромантия не определяет характер, здоровье, срок жизни, беременность, доход или будущее отношений.</p>
         </div>
       </GlassCard>
       <GlassCard>
@@ -115,7 +115,7 @@ export function Palmistry() {
             <button type="button" onClick={() => setDominantHand('right')} aria-pressed={dominantHand === 'right'} className={'rounded-xl border px-4 py-2 ' + (dominantHand === 'right' ? 'border-primary bg-primary/10' : 'border-border')}>Правая</button>
             <button type="button" onClick={() => setDominantHand('left')} aria-pressed={dominantHand === 'left'} className={'rounded-xl border px-4 py-2 ' + (dominantHand === 'left' ? 'border-primary bg-primary/10' : 'border-border')}>Левая</button>
           </div>
-          <p className="text-xs opacity-65">Ведущая — рука, которой вы обычно пишете и выполняете точные действия. Если вы амбидекстр, выберите руку, которой чаще пользуетесь.</p>
+          <p className="text-xs opacity-65">Выберите руку, которой обычно пишете. Если обе — ту, которой чаще пользуетесь.</p>
         </div>
       </GlassCard>
       <div className="grid gap-4 md:grid-cols-2">

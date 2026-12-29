@@ -1,3 +1,4 @@
+import { ReadingDetails } from './common/ReadingDetails';
 import { useState, type FormEvent } from 'react';
 import { calculatePlanetPosition, type NatalChart } from '../utils/astrology';
 import { calculateAshtaKoota, type AshtaKootaResult } from '../utils/ashtaKoota';
@@ -86,9 +87,9 @@ export function PartnerCompatibility({ natalChart }: PartnerCompatibilityProps) 
     <div className="space-y-6">
       <GlassCard>
         <div className="mb-5">
-          <h2 className="text-xl font-semibold">Ашта-Кута — Гуна-милан</h2>
+          <h2 className="text-xl font-semibold">Сравнение двух карт (Ашта-Кута)</h2>
           <p className="mt-2 text-sm text-gray-600">
-            Введите данные рождения второго человека. Этот расчёт сравнивает положение Луны в двух картах по традиционной системе Ашта-Кута. Он оценивает только восемь астрологических критериев, а не качество отношений, совместимость характеров или вероятность брака. Для определения накшатры и её четверти (пады) важны точные дата, время и часовой пояс рождения.
+            Заполните точные данные рождения партнёра. Система Ашта-Кута сравнит положение Луны по восьми правилам. Баллы не оценивают качество отношений и не предсказывают брак.
           </p>
         </div>
         <form onSubmit={calculate} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -121,7 +122,7 @@ export function PartnerCompatibility({ natalChart }: PartnerCompatibilityProps) 
             <input required value={profile.timezone} onChange={event => update('timezone', event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
           </label>
           <div className="md:col-span-2 flex flex-wrap gap-3">
-            <button type="submit" className="rounded-xl bg-purple-600 px-5 py-3 font-medium text-white hover:bg-purple-700">Рассчитать 8 кут</button>
+            <button type="submit" className="rounded-xl bg-purple-600 px-5 py-3 font-medium text-white hover:bg-purple-700">Сравнить по 8 критериям</button>
             <button type="button" onClick={clear} className="rounded-xl border border-gray-300 px-5 py-3 hover:bg-gray-50">Очистить данные партнёра</button>
           </div>
         </form>
@@ -155,7 +156,7 @@ export function PartnerCompatibility({ natalChart }: PartnerCompatibilityProps) 
           </GlassCard>
 
           <GlassCard>
-            <h3 className="mb-4 text-lg font-semibold">Разбор всех восьми кут</h3>
+            <h3 className="mb-4 text-lg font-semibold">8 критериев сравнения</h3>
             <div className="space-y-4">
               {result.kutas.map((item, index) => (
                 <section key={item.id} className="rounded-xl border border-gray-200 p-4">
@@ -169,9 +170,9 @@ export function PartnerCompatibility({ natalChart }: PartnerCompatibilityProps) 
                       <p className="text-xs text-gray-500">{STATUS[item.status]}</p>
                     </div>
                   </div>
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-700">
+                  <ReadingDetails title="Почему такой балл"><ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
                     {item.details.map((detail, detailIndex) => <li key={detailIndex}>{detail}</li>)}
-                  </ul>
+                  </ul></ReadingDetails>
                 </section>
               ))}
             </div>

@@ -1,3 +1,4 @@
+import { ReadingDetails } from './common/ReadingDetails';
 // [КОМПОНЕНТ] Календарь астрологических прогнозов в стиле "прогноз погоды"
 import { useState, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, WifiOff, Calendar as CalendarIcon } from 'lucide-react';
@@ -287,15 +288,15 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
           <section className="mb-5 rounded-2xl border border-indigo-300/40 bg-indigo-500/5 p-4 space-y-3" aria-label="Значимые астрономические события">
             <div className="flex items-center gap-2">
               <span className="text-xl" aria-hidden="true">🌌</span>
-              <div><h3 className="font-semibold">Значимые события месяца</h3><p className="text-xs opacity-60">Астрономическое событие и его символическая трактовка по вашей натальной карте</p></div>
+              <div><h3 className="font-semibold">Значимые события месяца</h3><p className="text-xs opacity-60">События на небе и символическая связь с вашей картой</p></div>
             </div>
             {monthAstronomicalEvents.map((item) => (
               <article key={item.event.id} className="rounded-xl bg-background/70 border border-border p-3 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">{item.event.title}</h4><span className="text-xs rounded-full bg-indigo-500/10 px-2 py-1">{item.event.date.split("-").reverse().join(".")} · {item.event.referenceTime}</span></div>
                 <p className="text-sm">{item.event.description}</p>
-                <p className="text-xs opacity-60">Планеты: {item.event.planets.join(", ")} · Наблюдение: {item.event.visibilityWindow}</p><p className="text-xs opacity-60">{item.event.referenceTimeNote}</p>
-                <div className="rounded-lg bg-indigo-500/10 p-3 space-y-1"><p className="text-xs font-semibold">Лично для вашей натальной карты</p><p className="text-sm font-medium">{item.personalSummary}</p><p className="text-sm">{item.personalMeaning}</p><p className="text-xs opacity-60">{item.planetaryPositions.map((position) => position.name + ": " + position.sign + " " + position.degree.toFixed(1) + "° · " + position.natalHouse + "-й дом").join(" · ")}</p></div>
-                <p className="text-xs opacity-60">{item.event.observationTip}</p><p className="text-xs opacity-60">{item.caveat}</p>
+
+                <div className="rounded-lg bg-indigo-500/10 p-3 space-y-1"><p className="text-xs font-semibold">Лично для вашей натальной карты</p><p className="text-sm font-medium">{item.personalSummary}</p><p className="text-sm">{item.personalMeaning}</p></div>
+                <p className="text-xs opacity-75">{item.caveat}</p><ReadingDetails title="Когда наблюдать и расчётные положения"><p className="text-xs">Планеты: {item.event.planets.join(", ")} · {item.event.visibilityWindow}</p><p className="text-xs">{item.event.referenceTimeNote}</p><p className="text-xs">{item.event.observationTip}</p><ul className="list-disc pl-5 text-xs">{item.planetaryPositions.map(position => <li key={position.name}>{position.name}: {position.sign} {position.degree.toFixed(1)}° · {position.natalHouse}-й дом</li>)}</ul></ReadingDetails>
                 <a href={item.event.sourceUrl} target="_blank" rel="noreferrer" className="inline-block text-xs font-medium text-indigo-600 underline underline-offset-2">{item.event.sourceLabel}</a>
               </article>
             ))}
@@ -342,9 +343,9 @@ export function ForecastCalendar({ profile, natalChart }: ForecastCalendarProps)
           {monthSummary.averageEnergy !== null ? (
             <>
               <div className="grid gap-2 sm:grid-cols-3">
-                <div className="rounded-xl bg-secondary p-3"><p className="text-xs opacity-60">Средняя энергия</p><p className="text-2xl font-semibold">{monthSummary.averageEnergy}/100</p></div>
-                <div className="rounded-xl bg-secondary p-3"><p className="text-xs opacity-60">Больше ресурсов</p><p className="text-sm font-semibold">{monthSummary.bestEnergyDates.join(', ') || '—'}</p></div>
-                <div className="rounded-xl bg-secondary p-3"><p className="text-xs opacity-60">Более спокойный темп</p><p className="text-sm font-semibold">{monthSummary.lowEnergyDates.join(', ') || '—'}</p></div>
+                <div className="rounded-xl bg-secondary p-3"><p className="text-xs opacity-60">Средний условный индекс</p><p className="text-2xl font-semibold">{monthSummary.averageEnergy}/100</p></div>
+                <div className="rounded-xl bg-secondary p-3"><p className="text-xs opacity-60">Даты с более высоким индексом</p><p className="text-sm font-semibold">{monthSummary.bestEnergyDates.join(', ') || '—'}</p></div>
+                <div className="rounded-xl bg-secondary p-3"><p className="text-xs opacity-60">Даты с более низким индексом</p><p className="text-sm font-semibold">{monthSummary.lowEnergyDates.join(', ') || '—'}</p></div>
               </div>
               <div><p className="text-xs font-semibold opacity-70 mb-2">Часто выделяемые сферы</p><div className="flex flex-wrap gap-2">{monthSummary.areaCounts.slice(0, 5).map((area) => <span key={area.id} className="rounded-full bg-secondary px-3 py-1 text-xs">{area.label}: {area.days} дн.</span>)}</div></div>
               {monthSummary.recurringFactors.length > 0 && <div><p className="text-xs font-semibold opacity-70 mb-1">Повторяющиеся основания</p><ul className="list-disc pl-4 space-y-1">{monthSummary.recurringFactors.map((factor) => <li key={factor} className="text-xs opacity-75">{factor}</li>)}</ul></div>}

@@ -53,17 +53,16 @@ function MainTheme({ area }: { area: DayLifeAreaAnalysis | null }) {
       <div className="flex items-start gap-3">
         <div className="rounded-2xl bg-primary/15 p-3"><Sparkles className="h-6 w-6 text-primary" /></div>
         <div className="min-w-0">
-          <h3 className="font-semibold">На чём сосредоточено больше всего астрологических связей</h3>
+          <h3 className="font-semibold">Главная тема дня по расчёту</h3>
           {area ? (
             <>
               <p className="mt-2 text-lg font-semibold">{area.definition.icon} {area.definition.title}</p>
-              <p className="mt-2 text-sm leading-relaxed">{area.simpleSummary}</p>
-              <p className="mt-3 text-sm opacity-80">{area.definition.practicalFocus}</p>
-              <p className="mt-3 text-xs opacity-65">Тема выбрана по наибольшему количеству учтённых расчётных связей: {area.evidenceCount}. Это не оценка здоровья, энергии, успешности или благоприятности дня и не прогноз обязательного события.</p>
+              <p className="mt-2 text-sm"><strong>Что сделать:</strong> {area.definition.recommendations[0]}</p>
+              <p className="mt-2 text-xs opacity-75">Учтено связей: {area.evidenceCount}. Это не рейтинг удачи или здоровья.</p>
             </>
           ) : (
             <p className="mt-2 text-sm leading-relaxed opacity-75">
-              На выбранную дату модель не выделяет одну сферу по применяемым критериям. Это не означает, что день пустой или что важные события невозможны: ориентируйтесь на реальные обстоятельства и собственные приоритеты.
+              Нет одной выделенной темы. Планируйте день по своим реальным приоритетам.
             </p>
           )}
         </div>
@@ -135,13 +134,16 @@ function LifeAreaCard({
 }) {
   const { definition } = area;
   return (
-    <details open={open} className="group rounded-2xl border border-border bg-card/40">
+    <details className="group rounded-2xl border border-border bg-card/40">
       <summary className="flex cursor-pointer list-none items-start gap-3 p-4">
         <span className="text-2xl" aria-hidden="true">{definition.icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{definition.title}</span>
-          <span className="mt-1 block text-sm opacity-70">{definition.description}</span>
-          <span className="mt-2 block text-xs opacity-70">{area.evidenceCount} учтённых связей</span>
+          <span className="mt-1 block text-sm">{definition.description}</span>
+          <span className="mt-2 block text-sm"><strong>Что сделать:</strong> {definition.recommendations[0]}</span>
+          {definition.limitation && <span className="mt-1 block text-xs opacity-75">{definition.limitation}</span>}
+          {open && <span className="mt-1 block text-xs text-primary font-medium">Главная тема дня</span>}
+          <span className="mt-2 block text-xs opacity-75">{area.evidenceCount} учтённых связей{area.evidenceCount > 0 && area.transitPositions.length > 0 ? ' · Планеты: ' + area.transitPositions.map(item => item.planetName).join(', ') : ''}</span>
           {sharedEvidenceCount > 0 && (
             <span className="mt-1 block text-xs opacity-60">{sharedEvidenceCount} из них также учитываются в других сферах</span>
           )}
@@ -152,11 +154,12 @@ function LifeAreaCard({
         <section>
           <h4 className="font-semibold">Простое объяснение</h4>
           <p className="mt-1 text-sm leading-relaxed opacity-80">{area.simpleSummary}</p>
+          <p className="mt-1 text-sm opacity-80">{definition.practicalFocus}</p>
         </section>
         <section>
-          <h4 className="font-semibold">Что это означает в обычной жизни</h4>
+          <h4 className="font-semibold">Другие практические шаги</h4>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed opacity-80">
-            {definition.recommendations.map((item) => <li key={item}>{item}</li>)}
+            {definition.recommendations.slice(1).map((item) => <li key={item}>{item}</li>)}
           </ul>
         </section>
         <section>
@@ -188,9 +191,6 @@ function LifeAreaCard({
             </div>
           </details>
         </section>
-        {definition.limitation && (
-          <p className="rounded-xl border border-border p-3 text-xs leading-relaxed opacity-75"><strong>Важно:</strong> {definition.limitation}</p>
-        )}
       </div>
     </details>
   );
@@ -245,29 +245,6 @@ function PlanetaryInfluences({ natalChart, report }: { natalChart: NatalChart; r
             {report.dasha.activeThemes.length > 0 && <p className="mt-1 text-xs opacity-65">Темы активных периодов по модели: {report.dasha.activeThemes.join(', ')}.</p>}
           </div>
         </div>
-      )}
-    </GlassCard>
-  );
-}
-
-function Recommendations({ mainArea }: { mainArea: DayLifeAreaAnalysis | null }) {
-  return (
-    <GlassCard>
-      <h3 className="font-semibold">Твой ориентир на день</h3>
-      {mainArea ? (
-        <>
-          <p className="mt-2 text-sm leading-relaxed opacity-80">{mainArea.definition.practicalFocus}</p>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
-            {mainArea.definition.recommendations.slice(1, 3).map((item) => <li key={item}>{item}</li>)}
-          </ul>
-          <p className="mt-4 rounded-xl bg-secondary/50 p-3 text-sm">
-            <strong>Главный совет:</strong> {mainArea.definition.recommendations[0]}
-          </p>
-        </>
-      ) : (
-        <p className="mt-2 text-sm leading-relaxed opacity-75">
-          Выберите одну важную для себя задачу, соотнесите планы с реальными обстоятельствами и оставьте время на отдых. Отсутствие выделенных транзитных факторов не требует откладывать дела.
-        </p>
       )}
     </GlassCard>
   );
@@ -357,7 +334,7 @@ export function DayOverview({ natalChart, timezone }: DayOverviewProps) {
       <GlassCard>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-60">Персональный прогноз</p>
+
             <h2 className="mt-1 text-2xl font-semibold">Прогноз на выбранный день</h2>
             <p className="mt-1 text-sm opacity-70">{formatLongDate(selectedDate, timezone)}</p>
             <p className="mt-1 text-xs opacity-65">Момент расчёта: 12:00 по местному времени ({timezone}). Быстрые факторы, особенно Луна, могут меняться в течение дня.</p>
@@ -378,27 +355,7 @@ export function DayOverview({ natalChart, timezone }: DayOverviewProps) {
 
           <GlassCard>
             <h3 className="font-semibold">Все сферы жизни</h3>
-            <p className="mt-1 text-sm opacity-65">Главная тема показана первой, остальные сферы сохранены в исходном порядке. Числа обозначают количество учтённых расчётных связей, а не проценты, рейтинг или оценку «хорошо/плохо».</p>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              {orderedAreas.map((area) => (
-                <div key={area.definition.id} className="rounded-xl border border-border p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <strong className="text-sm">{area.definition.icon} {area.definition.title}</strong>
-                    <span className="shrink-0 text-xs opacity-65">{area.evidenceCount} связ.</span>
-                  </div>
-                  <p className="mt-1 text-xs opacity-65">{area.definition.description}</p>
-                  {area.definition.id === mainArea?.definition.id && (
-                    <p className="mt-2 text-xs font-medium text-primary">Главная тема дня</p>
-                  )}
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-xs leading-relaxed opacity-65">Одна и та же астрологическая связь может учитываться в нескольких сферах, если затрагивает их натальные дома или управителей. Поэтому числа по карточкам не складываются в количество уникальных событий.</p>
-          </GlassCard>
-
-          <GlassCard>
-            <h3 className="font-semibold">Подробный разбор сфер</h3>
-            <p className="mt-1 text-sm opacity-65">Сначала простое объяснение и практические ориентиры, затем натальная основа и технические расчёты.</p>
+            <p className="mt-1 text-sm opacity-65">Числа — количество расчётных связей, не рейтинг. Нажмите на сферу, чтобы увидеть основания. Одна связь может относиться к нескольким сферам.</p>
             <div className="mt-4 space-y-3">
               {orderedAreas.map((area) => (
                 <LifeAreaCard
@@ -412,7 +369,6 @@ export function DayOverview({ natalChart, timezone }: DayOverviewProps) {
           </GlassCard>
 
           <PlanetaryInfluences natalChart={natalChart} report={calculation.report} />
-          <Recommendations mainArea={mainArea} />
           <Methodology report={calculation.report} />
           <div className="flex items-start gap-2 rounded-xl border border-border p-3 text-xs leading-relaxed opacity-70">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />

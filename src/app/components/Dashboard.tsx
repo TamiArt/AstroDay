@@ -1,3 +1,4 @@
+import { ReadingDetails } from './common/ReadingDetails';
 // [РЕФАКТОРИНГ] Использован хук useAstroCalculations и переиспользуемые компоненты
 import { lazy, Suspense, useEffect, useState, type ChangeEvent } from 'react';
 import { Heart, Info, Download, Trash2, Sparkles, Upload, ChevronUp } from 'lucide-react';
@@ -282,7 +283,6 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
 
         {selectedView === 'overview' && (
           <Suspense fallback={<ViewFallback />}>
-            <EnergyTracker profile={profile} days={7} />
             <DailyReport
               profile={profile}
               natalChart={natalChart}
@@ -296,6 +296,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
               isAwayFromBirthPlace={usingCurrentLocation}
               currentLocation={usingCurrentLocation ? profile.currentLocation?.place : undefined}
             />
+            <ReadingDetails title="Динамика за 7 дней"><EnergyTracker profile={profile} days={7} /></ReadingDetails>
           </Suspense>
         )}
 
@@ -383,8 +384,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
           <GlassCard variant="accent">
             <h2 className="font-semibold">Укажите, где вы сейчас находитесь</h2>
             <p className="mt-2 text-sm leading-relaxed opacity-80">
-              Для расчёта текущего планетарного часа нужны координаты места, где вы находитесь, и его часовой пояс.
-              Приложение не будет подменять их местом рождения.
+              Укажите город: без него нельзя точно определить местные восход, закат и часы. Место рождения не подставляется автоматически.
             </p>
             <button
               type="button"
@@ -451,7 +451,7 @@ export function Dashboard({ profile, onReset, onProfileUpdate }: DashboardProps)
                   <div>
                     <h3 className="mb-1">Приватность</h3>
                     <p className="opacity-80">
-                      Профиль и расчёты хранятся локально в этом браузере. Для поиска места и определения названия по координатам приложение обращается к OpenStreetMap Nominatim: сервис получает поисковый запрос или координаты, но не весь профиль.
+                      Профиль и расчёты остаются в этом браузере. При поиске города OpenStreetMap Nominatim получает запрос или координаты, но не весь профиль.
                     </p>
                   </div>
                 </div>

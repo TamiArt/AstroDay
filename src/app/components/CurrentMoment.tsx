@@ -1,3 +1,4 @@
+import { ReadingDetails } from './common/ReadingDetails';
 import { useState, useEffect } from 'react';
 import { Clock, Sparkles, RefreshCw } from 'lucide-react';
 import { calculatePlanetaryHour } from '../utils/planetaryHours';
@@ -181,17 +182,17 @@ export function CurrentMoment({
 
           <div className="grid gap-3">
             <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/10">
-              <p className="mb-1 opacity-70">✅ Идеально для:</p>
+              <p className="mb-1 opacity-70">Что можно сделать:</p>
               <p>{personalRecommendation.mainRecommendation}</p>
             </div>
 
             <div className="p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/10">
-              <p className="mb-1 opacity-70">⚠️ Избегайте:</p>
+              <p className="mb-1 opacity-70">С чем не спешить:</p>
               <p>{personalRecommendation.avoidRecommendation}</p>
             </div>
 
             <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-500/10">
-              <p className="mb-1 opacity-70">💫 Микро-упайя:</p>
+              <p className="mb-1 opacity-70">Короткая практика:</p>
               <p>{personalRecommendation.microUpaya.action}</p>
             </div>
           </div>
@@ -200,13 +201,13 @@ export function CurrentMoment({
         <details className="rounded-2xl border border-border p-5">
           <summary className="cursor-pointer font-semibold">Почему это персонально для вас</summary>
           <ul className="space-y-2 opacity-80">
-            {personalRecommendation.reasoning.slice(0, 4).map((reason) => (
+            {personalRecommendation.reasoning.map((reason) => (
               <li key={reason}>• {reason}</li>
             ))}
           </ul>
           {personalRecommendation.precision.level !== 'high' && (
             <div className="mt-3 text-sm opacity-70">
-              {personalRecommendation.precision.notes.slice(0, 2).map((note) => (
+              {personalRecommendation.precision.notes.map((note) => (
                 <p key={note}>• {note}</p>
               ))}
             </div>
@@ -227,9 +228,9 @@ export function CurrentMoment({
             <h4>Луна сейчас в {nakshatra?.name}</h4>
           </div>
           <p className="opacity-80 leading-relaxed">
-            Управитель: {nakshatra?.lord}. Божество: {nakshatra?.deity}.
-            В традиции Джйотиш эту накшатру символически связывают с эмоциональным фоном и способом воспринимать происходящее.
+            Накшатра — текущий участок пути Луны. В традиции с ним связывают эмоциональные темы.
           </p>
+          <ReadingDetails title="Традиционные соответствия"><p className="text-sm">Планета-управитель: {nakshatra?.lord}. Божество: {nakshatra?.deity}.</p></ReadingDetails>
         </div>
       </div>
 

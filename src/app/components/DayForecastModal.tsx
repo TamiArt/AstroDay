@@ -72,7 +72,7 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
           </button>
         </div>
 
-        {/* Энергия дня */}
+        {/* Условный индекс дня */}
         <div
           className="p-6 rounded-2xl mb-6"
           style={{
@@ -156,7 +156,7 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
         </div>
 
         {smartPlan.conflicts.length > 0 && <div className="rounded-2xl border border-amber-400/50 bg-amber-500/10 p-5 mb-6 space-y-3">
-          <p className="font-semibold">Проверка противоречий</p>
+          <p className="font-semibold">Если подсказки расходятся</p>
           {smartPlan.conflicts.map((conflict, index) => <div key={conflict.title + index}><p className="text-sm font-medium">{conflict.title}</p><p className="mt-1 text-sm opacity-80">{conflict.explanation}</p><p className="mt-2 text-sm"><strong>Как согласовать:</strong> {conflict.resolution}</p></div>)}
         </div>}
 
@@ -187,11 +187,11 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
             <p>{forecast.moonSign}</p>
           </div>
           <div className="p-4 rounded-xl bg-secondary">
-            <p className="text-sm opacity-70 mb-1">Титхи</p>
+            <p className="text-sm opacity-70 mb-1">Лунный день (титхи)</p>
             <p>{forecast.tithi}</p>
           </div>
           <div className="p-4 rounded-xl bg-secondary">
-            <p className="text-sm opacity-70 mb-1">Йога</p>
+            <p className="text-sm opacity-70 mb-1">Сочетание Солнца и Луны (йога)</p>
             <p>{forecast.yoga}</p>
           </div>
           <div className="p-4 rounded-xl bg-secondary">
@@ -205,7 +205,7 @@ export function DayForecastModal({ date, forecast, profile, comparisonForecast, 
           <div className="flex items-start gap-3">
             <Clock className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--neon-purple)' }} />
             <div className="flex-1">
-              <p className="mb-3 font-medium">Благоприятные окна времени</p>
+              <p className="mb-3 font-medium">Временные окна по модели</p>
               <div className="space-y-2">
                 {forecast.favorableHours.length > 0 ? forecast.favorableHours.map((hour, index) => (
                   <div key={index} className="flex items-center gap-2">

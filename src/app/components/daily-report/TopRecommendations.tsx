@@ -44,14 +44,15 @@ export function TopRecommendations({ personalRecommendation }: TopRecommendation
         </div>
       </div>
 
-      {personalRecommendation.precision.notes.length > 0 && (
+      {(personalRecommendation.reasoning.length > 0 || personalRecommendation.precision.notes.length > 0) && (
         <details className="mt-3 rounded-xl border border-border p-3 text-xs">
           <summary className="cursor-pointer font-medium">Основания и точность рекомендаций</summary>
           <p className="mt-2 opacity-70">
             Подсказки формируются по символическим показателям Джйотиш и данным вашего профиля.
             Они не предсказывают обязательные события и не заменяют проверку реальных обстоятельств.
           </p>
-          <ul className="mt-2 list-disc space-y-1 pl-4 opacity-70">
+          <ul className="mt-2 list-disc space-y-1 pl-4 opacity-80">
+            {personalRecommendation.reasoning.map((reason, index) => <li key={index}>{reason}</li>)}
             {personalRecommendation.precision.notes.map((note) => <li key={note}>{note}</li>)}
           </ul>
         </details>

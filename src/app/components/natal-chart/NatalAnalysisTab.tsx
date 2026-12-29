@@ -1,7 +1,8 @@
+import { ReadingDetails } from '../common/ReadingDetails';
 import { buildNatalChartFacts } from '../../utils/natalChartFacts';
 import { NatalYogasSection } from './NatalYogasSection';
 import { NatalPrecisionSection } from './NatalPrecisionSection';
-import { NatalPlanetStory } from './NatalPlanetStory';
+import { NatalPlanetStory, getPlanetPlainMeaning } from './NatalPlanetStory';
 import { NatalIntegratedSynthesisSection } from './NatalIntegratedSynthesisSection';
 import {
   AlertCircle,
@@ -38,6 +39,7 @@ interface InsightCardProps {
   subtitle: string;
   accent: string;
   children: ReactNode;
+  takeaway: ReactNode;
 }
 
 function BulletList({ items, tone }: { items: string[]; tone: 'green' | 'orange' | 'blue' | 'yellow' }) {
@@ -60,7 +62,7 @@ function BulletList({ items, tone }: { items: string[]; tone: 'green' | 'orange'
   );
 }
 
-function InsightCard({ icon: Icon, title, subtitle, accent, children }: InsightCardProps) {
+function InsightCard({ icon: Icon, title, subtitle, accent, children, takeaway }: InsightCardProps) {
   return (
     <GlassCard>
       <div className="space-y-4">
@@ -73,7 +75,8 @@ function InsightCard({ icon: Icon, title, subtitle, accent, children }: InsightC
             <p className="text-sm text-gray-600">{subtitle}</p>
           </div>
         </div>
-        {children}
+        {takeaway}
+        <ReadingDetails title="Подробный разбор и основания">{children}</ReadingDetails>
       </div>
     </GlassCard>
   );
@@ -270,6 +273,7 @@ export function NatalAnalysisTab({ natalChart }: NatalAnalysisTabProps) {
         title={ascDesc.title}
         subtitle="Основа характера, тело и первый способ реагировать на жизнь"
         accent="border-purple-200"
+        takeaway={<><p className="text-sm">{ascDesc.meaning}</p><p className="text-sm"><strong>Что попробовать:</strong> {ascDesc.practicalAdvice[0]}</p></>}
       >
         <div className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg border-l-4 border-purple-600">
           <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
@@ -329,6 +333,7 @@ export function NatalAnalysisTab({ natalChart }: NatalAnalysisTabProps) {
         title={sunDesc.title}
         subtitle={`Солнце в ${sunSignRu}, ${sunHouse ? `${sunHouse}-й дом` : 'дом не определён'}`}
         accent="border-yellow-200"
+        takeaway={<><p className="text-sm">{getPlanetPlainMeaning(allPlanetAnalyses.find((item) => item.planet === "Sun")!)}</p><p className="text-sm"><strong>Что попробовать:</strong> {sunDesc.practicalSteps[0]}</p></>}
       >
         <div className="p-4 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-lg border-l-4 border-yellow-600">
           <h4 className="font-semibold text-gray-900 mb-2">Общая символика Солнца</h4>
@@ -362,6 +367,7 @@ export function NatalAnalysisTab({ natalChart }: NatalAnalysisTabProps) {
         title={moonDesc.title}
         subtitle={`Луна в ${moonSignRu}, ${moonHouse ? `${moonHouse}-й дом` : 'дом не определён'}`}
         accent="border-blue-200"
+        takeaway={<><p className="text-sm">{getPlanetPlainMeaning(allPlanetAnalyses.find((item) => item.planet === "Moon")!)}</p><p className="text-sm"><strong>Что помогает:</strong> {moonDesc.comfort}</p></>}
       >
         <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg border-l-4 border-blue-600">
           <h4 className="font-semibold text-gray-900 mb-2">Общая символика Луны</h4>
@@ -396,7 +402,7 @@ export function NatalAnalysisTab({ natalChart }: NatalAnalysisTabProps) {
       <GlassCard>
         <section className="space-y-3">
           <h3 className="text-lg font-bold text-gray-900">Как складываются три главных показателя</h3>
-          <p className="text-sm text-gray-600">Лагна, Солнце и Луна описывают разные стороны личности. Их не нужно смешивать в одну характеристику.</p>
+          <p className="text-sm text-gray-600">Три разных символических ориентира, а не оценка личности.</p>
           <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-lg border border-purple-100 bg-purple-50/60 p-3">
               <h4 className="font-semibold text-gray-900">Лагна — ваш способ действовать</h4>

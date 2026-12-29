@@ -95,12 +95,13 @@ export function AspectsTableEnhanced({ natalChart }: AspectsTableEnhancedProps) 
   const strongestAspect = aspects[0];
 
   const getNatalSummary = () => {
+    if (!aspects.length) return "В заданных пределах углов связи не найдены. Это не характеристика вашей личности.";
     if (tense.length > harmonious.length + neutral.length) {
-      return 'В карте заметен акцент на напряжённых аспектах: это не «плохо», а показатель зон роста, где важны зрелость, дисциплина и осознанный выбор.';
+      return 'По выбранным правилам больше напряжённых связей. Рассмотрите темы, где полезно искать баланс, без оценки личности.';
     } else if (harmonious.length > tense.length) {
-      return 'Гармоничные аспекты сильнее выражены: в карте есть естественные таланты и сферы, где энергия раскрывается легче.';
+      return 'Гармоничных связей больше, чем напряжённых. Это символические сочетания, не измерение талантов или успеха.';
     } else {
-      return 'Аспекты в карте распределены достаточно ровно: потенциал раскрывается через баланс между инициативой и внимательностью к ограничениям.';
+      return 'В расчёте нет преобладания одной из этих групп. Смотрите смысл каждой конкретной связи.';
     }
   };
 
@@ -113,14 +114,14 @@ export function AspectsTableEnhanced({ natalChart }: AspectsTableEnhancedProps) 
           <div>
             <h4 className="font-semibold text-gray-900 mb-2">Что такое аспекты?</h4>
             <p className="text-sm text-gray-700 leading-relaxed">
-              Аспекты — это угловые взаимодействия между планетами. Они показывают, как энергии планет влияют друг на друга и на вашу жизнь.
+              Аспект — угол между двумя планетами. В астрологии ему приписывают символическую связь между их темами.
             </p>
             <div className="mt-3 space-y-1 text-sm">
               <p className="flex items-center gap-2">
-                <span className="text-green-600 font-bold">✅ Гармоничные (трин, секстиль)</span> → дают возможности, легкость, удачные события.
+                <span className="text-green-600 font-bold">✅ Гармоничные (трин, секстиль)</span> → темы условно согласуются.
               </p>
               <p className="flex items-center gap-2">
-                <span className="text-orange-600 font-bold">⚠️ Напряжённые (квадрат, оппозиция)</span> → создают вызовы, конфликты, требуют усилий.
+                <span className="text-orange-600 font-bold">⚠️ Напряжённые (квадрат, оппозиция)</span> → темы могут требовать баланса.
               </p>
               <p className="flex items-center gap-2">
                 <span className="text-gray-600 font-bold">⚪ Нейтральные</span> → зависят от планет, которые они соединяют.
@@ -175,7 +176,7 @@ export function AspectsTableEnhanced({ natalChart }: AspectsTableEnhancedProps) 
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                 <Icon className="w-6 h-6 text-purple-600" />
-                Ключевой натальный аспект (сила {exactness}/100)
+                Ближайшая к точному углу связь ({exactness}/100)
               </h3>
               <span className={`px-3 py-1 rounded-full text-sm font-semibold ${info.color}`}>
                 {info.emoji} {info.name}
@@ -286,6 +287,7 @@ export function AspectsTableEnhanced({ natalChart }: AspectsTableEnhancedProps) 
             return (
               <div key={idx} className={`rounded-lg border-2 overflow-hidden ${info.color.replace('text-', 'border-')}`}>
                 <button
+                  type="button" aria-expanded={isExpanded}
                   onClick={() => setExpandedAspect(isExpanded ? null : idx)}
                   className={`w-full p-4 ${info.color} hover:opacity-80 transition-opacity`}
                 >
@@ -297,8 +299,9 @@ export function AspectsTableEnhanced({ natalChart }: AspectsTableEnhancedProps) 
                           {PLANET_NAMES_RU[aspect.planet1]} {info.symbol} {PLANET_NAMES_RU[aspect.planet2]}
                         </div>
                         <div className="text-sm text-gray-600">
-                          {info.name} • Сила: {exactness}/100
+                          {info.name} • точность угла: {exactness}/100
                         </div>
+                        <p className="mt-1 text-xs text-gray-700">{interpretation?.spheres.join(" · ") || info.description}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">

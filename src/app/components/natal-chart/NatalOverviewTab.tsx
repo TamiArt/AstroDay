@@ -1,3 +1,4 @@
+import { ReadingDetails } from '../common/ReadingDetails';
 import { useEffect, useMemo, useState } from 'react';
 import { NatalChart as NatalChartType } from '../../utils/astrology';
 import { buildNatalChartFacts } from '../../utils/natalChartFacts';
@@ -6,7 +7,7 @@ import { getPlanetIcon } from '../../utils/planetUtils';
 import { GlassCard } from '../common/GlassCard';
 import { NatalChartWheel } from '../NatalChartWheel';
 import { PlanetsPositionTable } from '../PlanetsPositionTable';
-import { NatalPlanetStory } from './NatalPlanetStory';
+import { NatalPlanetStory, getPlanetPlainMeaning } from './NatalPlanetStory';
 
 interface NatalOverviewTabProps {
   natalChart: NatalChartType;
@@ -76,6 +77,7 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
       <p className="mt-3 text-sm text-gray-700">
         {sign ? 'Знак ' + signInGenitive(sign) : 'Знак не рассчитан'}
         {house ? ' · ' + house + '-й дом' : ''}
+        {house && <span className="mt-1 block text-xs text-gray-600">{HOUSE_MEANINGS[house]}</span>}
       </p>
     </div>
   );
@@ -83,9 +85,76 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
   return (
     <div className="space-y-6">
       <GlassCard>
+        <h3 className="text-lg font-semibold text-gray-900">Три главные точки карты</h3>
+        <p className="mt-1 text-sm text-gray-600">Это три разных ориентира, а не три оценки личности.</p>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {renderMainPoint('Солнце', 'Воля и самоопределение', sun?.sign ?? null, sun?.house ?? null, getPlanetIcon('Sun'))}
+          {renderMainPoint('Луна', 'Эмоции и повседневные потребности', moon?.sign ?? null, moon?.house ?? null, getPlanetIcon('Moon'))}
+          {renderMainPoint('Асцендент', 'Знак, с которого начинается 1-й дом', ascendantSign, 1, '↗')}
+        </div>
+      </GlassCard>
+
+      <div className="grid gap-2 sm:grid-cols-3 text-sm">
+        <p className="rounded-xl bg-secondary/60 p-3"><strong>Планета</strong> — какая тема?</p>
+        <p className="rounded-xl bg-secondary/60 p-3"><strong>Знак</strong> — каким способом?</p>
+        <p className="rounded-xl bg-secondary/60 p-3"><strong>Дом</strong> — в какой сфере?</p>
+      </div>
+      <GlassCard>
+        <h3 className="text-lg font-semibold text-gray-900">Мои планеты</h3>
+        <p className="mt-1 text-sm text-gray-600">
+          Тема, способ проявления и сфера жизни — сразу. Нажмите на планету для практического совета и расчётов.
+        </p>
+        <div className="mt-4 space-y-3">
+          {planets.map((planet) => {
+            const isBhadra = planet.planet === 'Mercury'
+              && ['Близнецы', 'Дева'].includes(planet.sign ?? '')
+              && [1, 4, 7, 10].includes(planet.house ?? 0);
+            return (
+              <details
+                id={'planet-card-' + planet.planet}
+                key={planet.planet}
+                open={activePlanet === planet.planet}
+                onToggle={(event) => {
+                  if (event.currentTarget.open) setActivePlanet(planet.planet);
+                  else if (activePlanet === planet.planet) setActivePlanet(null);
+                }}
+                className="rounded-xl border border-gray-200 bg-white/80 p-4"
+              >
+                <summary className="cursor-pointer list-none">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl" aria-hidden="true">{getPlanetIcon(planet.planet)}</span>
+                        <h4 className="font-semibold text-gray-900">{planet.name}</h4>
+                        {isBhadra && <span className="rounded-full bg-purple-100 px-2 py-1 text-xs text-purple-800">Бхадра-йога (сочетание Меркурия)</span>}
+                      </div>
+                      <p className="mt-1 text-sm text-gray-700">{getPlanetPlainMeaning(planet)}</p>
+                      <p className="mt-1 text-xs text-gray-500">
+                        {planet.available
+                          ? (planet.sign ? 'Знак ' + signInGenitive(planet.sign) : 'знак не определён') + ' · ' + (planet.house ? planet.house + '-й дом' : 'дом не определён')
+                          : 'Положение не рассчитано'}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs font-medium text-indigo-700">{activePlanet === planet.planet ? 'Скрыть подробности ↑' : 'Подробнее ↓'}</span>
+                  </div>
+                </summary>
+                <div className="mt-4 border-t border-gray-100 pt-4">
+                  <NatalPlanetStory planet={planet} />
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      </GlassCard>
+
+
+
+
+
+      <ReadingDetails title="Схема натальной карты и аспекты">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Натальная карта</h3>
+            <h3 className="sr-only">Натальная карта</h3>
             <p className="mt-1 text-sm text-gray-600">Схема показывает знаки, номера домов и расположение планет. Дома рассчитаны по системе Whole Sign (целые знаки).</p>
           </div>
           <label className="flex items-center gap-2 cursor-pointer">
@@ -124,26 +193,16 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
             )}
           </div>
         )}
-      </GlassCard>
+      </ReadingDetails>
 
-      <GlassCard>
-        <h3 className="text-lg font-semibold text-gray-900">Три главные точки карты</h3>
-        <p className="mt-1 text-sm text-gray-600">Это три разных ориентира, а не три оценки личности.</p>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          {renderMainPoint('Солнце', 'Воля и самоопределение', sun?.sign ?? null, sun?.house ?? null, getPlanetIcon('Sun'))}
-          {renderMainPoint('Луна', 'Эмоции и повседневные потребности', moon?.sign ?? null, moon?.house ?? null, getPlanetIcon('Moon'))}
-          {renderMainPoint('Асцендент', 'Знак, с которого начинается 1-й дом', ascendantSign, 1, '↗')}
-        </div>
-      </GlassCard>
-
-      <GlassCard>
-        <h3 className="text-lg font-semibold text-gray-900">Позиции планет</h3>
+      <ReadingDetails title="Таблица точных положений планет">
+        <h3 className="sr-only">Позиции планет</h3>
         <p className="mt-1 text-sm text-gray-600">Сначала — знак и дом. Градусы, накшатра и пада доступны в раскрывающихся строках.</p>
         <div className="mt-3"><PlanetsPositionTable natalChart={natalChart} /></div>
-      </GlassCard>
+      </ReadingDetails>
 
-      <GlassCard>
-        <h3 className="text-lg font-semibold text-gray-900">Как читать положение планеты?</h3>
+      <ReadingDetails title="Как читать положение планеты: пример из вашей карты">
+        <h3 className="sr-only">Как читать положение планеты?</h3>
         <p className="mt-1 text-sm text-gray-600">Каждый элемент отвечает на свой вопрос. Вместе они дают основу символической интерпретации.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <div className="rounded-xl border border-amber-100 bg-amber-50/50 p-4">
@@ -176,13 +235,7 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
             </p>
           </div>
         )}
-      </GlassCard>
-
-
-
-
-
-
+      </ReadingDetails>
 
       <details className="rounded-2xl border border-gray-200 bg-white/80 p-4">
         <summary className="cursor-pointer font-semibold text-gray-900">Как работает управитель дома?</summary>
@@ -210,59 +263,6 @@ export function NatalOverviewTab({ natalChart }: NatalOverviewTabProps) {
         )}
         </div>
       </details>
-
-      <GlassCard>
-        <h3 className="text-lg font-semibold text-gray-900">Мои планеты</h3>
-        <p className="mt-1 text-sm text-gray-600">
-          Кратко — символика и положение каждой планеты. Нажмите на карточку, чтобы открыть
-          одинаково устроенный подробный разбор.
-        </p>
-        <div className="mt-4 space-y-3">
-          {planets.map((planet) => {
-            const isBhadra = planet.planet === 'Mercury'
-              && ['Близнецы', 'Дева'].includes(planet.sign ?? '')
-              && [1, 4, 7, 10].includes(planet.house ?? 0);
-            return (
-              <details
-                id={'planet-card-' + planet.planet}
-                key={planet.planet}
-                open={activePlanet === planet.planet}
-                onToggle={(event) => {
-                  if (event.currentTarget.open) setActivePlanet(planet.planet);
-                  else if (activePlanet === planet.planet) setActivePlanet(null);
-                }}
-                className="rounded-xl border border-gray-200 bg-white/80 p-4"
-              >
-                <summary className="cursor-pointer list-none">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xl" aria-hidden="true">{getPlanetIcon(planet.planet)}</span>
-                        <h4 className="font-semibold text-gray-900">{planet.name}</h4>
-                        {isBhadra && <span className="rounded-full bg-purple-100 px-2 py-1 text-xs text-purple-800">Бхадра-йога</span>}
-                      </div>
-                      <p className="mt-1 text-sm text-gray-700">{planet.function}</p>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {planet.available
-                          ? (planet.sign ? 'Знак ' + signInGenitive(planet.sign) : 'знак не определён') + ' · ' + (planet.house ? planet.house + '-й дом' : 'дом не определён')
-                          : 'Положение не рассчитано'}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs font-medium text-indigo-700">{activePlanet === planet.planet ? 'Скрыть подробности ↑' : 'Подробнее ↓'}</span>
-                  </div>
-                </summary>
-                <div className="mt-4 border-t border-gray-100 pt-4">
-                  <NatalPlanetStory planet={planet} />
-                </div>
-              </details>
-            );
-          })}
-        </div>
-      </GlassCard>
-
-
-
-
 
       <GlassCard>
         <h3 className="text-lg font-semibold text-gray-900">Как читать натальную карту: словарь</h3>

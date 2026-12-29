@@ -16,12 +16,13 @@ function AreaDetails({ area }: { area: ReturnType<typeof analyzeLifeAreas>[numbe
   return (
     <details className="rounded-xl border border-gray-200 bg-white/80 p-4">
       <summary className="cursor-pointer list-none font-semibold text-gray-900">
-        {area.title} · дома {area.houses.join(', ')}
+        {area.title}
         <span className="ml-2 text-xs font-normal text-purple-700">Показать основания</span>
+        {area.practicalFocus[0] && <span className="mt-2 block text-sm font-normal text-gray-700">{area.practicalFocus[0]}</span>}
       </summary>
       <div className="mt-3 space-y-3 border-t border-gray-100 pt-3">
         <div>
-          <h4 className="text-sm font-semibold text-gray-800">Что видно в расчёте</h4>
+          <h4 className="text-sm font-semibold text-gray-800">Что видно в расчёте · дома {area.houses.join(", ")}</h4>
           <ul className="mt-2 space-y-1.5">
             {area.houseNotes.map((note) => <li key={note} className="text-sm text-gray-600">{note}</li>)}
           </ul>
@@ -66,8 +67,7 @@ export function LifePathAnalysisTab({ natalChart }: LifePathAnalysisTabProps) {
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Финансы и профессиональная реализация</h3>
             <p className="mt-1 text-sm text-gray-600">
-              Для этой темы рассматриваются личные ресурсы, работа, карьера и доходы.
-              В традиционной схеме важны 2-й, 6-й, 10-й и 11-й дома; 5-й и 9-й могут дополнять разбор, если есть подтверждённые связи.
+              Личные ресурсы, работа, карьера и доходы. Откройте основания, чтобы увидеть связанные дома.
             </p>
           </div>
           {money.map((area) => <AreaDetails key={area.id} area={area} />)}
@@ -79,8 +79,7 @@ export function LifePathAnalysisTab({ natalChart }: LifePathAnalysisTabProps) {
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Любовь и партнёрство</h3>
             <p className="mt-1 text-sm text-gray-600">
-              В разборе учитываются темы романтических чувств, партнёрства, доверия и семьи.
-              Основные ориентиры — 5-й и 7-й дома, а также Венера, Юпитер и управитель 7-го дома.
+              Романтические чувства, партнёрство, доверие и семья.
             </p>
           </div>
           {relationships

@@ -1,3 +1,4 @@
+import { ReadingDetails, MeaningGrid } from '../common/ReadingDetails';
 // [КОМПОНЕНТ] Заголовок дня с уровнем энергии
 import { Sparkles } from 'lucide-react';
 import { PanchangData } from '../../utils/panchang';
@@ -64,11 +65,14 @@ export function DayHeadline({ tithi, moonSign, energyLevel }: DayHeadlineProps) 
         <div className="flex-1">
           <h2 className="mb-2">{title}</h2>
           <p className="opacity-80 leading-relaxed">
-            Сегодняшний лунный день — {tithi.name}; в традиции его связывают с темой «{tithi.meaning.toLowerCase()}». Луна находится в знаке {moonSignName}, который символически связывают с темами {moonSignQuality}. Это общий ориентир для размышления, а не предсказание событий.
+            <strong>Тема дня:</strong> {tithi.meaning}.
           </p>
         </div>
       </div>
 
+      <MeaningGrid items={[{ label: "Лунный день", value: tithi.name }, { label: "Луна в знаке " + moonSignName, value: "Внимание к " + moonSignQuality }]} />
+      <p className="mt-2 text-xs opacity-75">Символические ориентиры, не предсказание событий.</p>
+      <ReadingDetails title="Условный индекс дня и его смысл">
       <div
         className="p-4 rounded-2xl flex items-center gap-4"
         style={{ background: 'var(--secondary)' }}
@@ -87,6 +91,8 @@ export function DayHeadline({ tithi, moonSign, energyLevel }: DayHeadlineProps) 
           <span className="text-white text-xl font-semibold tabular-nums">{energyLevel}</span>
         </div>
       </div>
+      <p className="text-xs opacity-75">Это результат алгоритма, а не измерение самочувствия или вероятности успеха.</p>
+      </ReadingDetails>
     </div>
   );
 }

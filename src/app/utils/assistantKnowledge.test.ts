@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildAssistantAnswer } from './assistantKnowledge';
+import { buildAssistantAnswer, buildAssistantReading } from './assistantKnowledge';
 import type { NatalChart, PlanetPosition } from './astrology';
 import type { UserProfile } from './storage';
 import type { PanchangData } from './panchang';
@@ -45,6 +45,7 @@ const transitMars = buildAssistantAnswer('Где Марс сейчас?', contex
 assert.match(transitMars, /Текущее положение Марс/);
 assert.match(transitMars, /знак Libra \(Весы\)/);
 assert.doesNotMatch(transitMars, /в 11-м доме/);
+assert.match(transitMars, /2-й дом/);
 
 const work = buildAssistantAnswer('Что с карьерой и финансами?', context);
 assert.match(work, /10-й дом/);
@@ -65,5 +66,16 @@ assert.match(day, /Хаста/);
 assert.match(day, /Сиддха/);
 assert.match(day, /Марс/);
 assert.match(day, /не подтвержд[её]н/);
+
+const simple = buildAssistantReading('Что показывает моя Луна?', context);
+assert.match(simple.summary, /Луна в вашей карте.*1-й дом/);
+assert.match(simple.summary, /чувства и привычки/);
+assert.ok(simple.summary.length < 180);
+assert.ok(simple.details.some(item => item.includes('накшатре Hasta')));
+assert.doesNotMatch(simple.summary, /накшатр|пада/);
+const daily = buildAssistantReading('Что важно сегодня?', context);
+assert.ok(daily.summary.length < 180);
+assert.ok(daily.details.some(item => item.includes('источник местоположения не подтверждён')));
+assert.match(buildAssistantReading('Объясни сегодняшний панчанг', context).summary, /Панчанг/);
 
 console.log('assistantKnowledge tests passed');

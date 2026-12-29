@@ -52,7 +52,8 @@ function HouseCard({ house, expanded, onToggle }: {
         </div>
       </button>
 
-      <p className="mt-3 text-sm leading-relaxed text-gray-700">{description.whatItIs}</p>
+      <p className="mt-3 text-sm text-gray-700">{description.whatItIs}</p>
+      {house.practicalActions[0] && <p className="mt-2 rounded-xl bg-green-50 p-3 text-sm text-gray-800"><strong>Что попробовать:</strong> {house.practicalActions[0]}</p>}
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <div className="rounded-xl bg-blue-50 p-3">
@@ -72,8 +73,7 @@ function HouseCard({ house, expanded, onToggle }: {
           <p className="mt-1 text-sm text-gray-800">
             {house.lord} находится: {house.lordHouse ? `${house.lordHouse}-й дом` : 'положение не определено'}{house.lordSign ? `, знак ${house.lordSign}` : ''}.
           </p>
-          {house.lordNakshatra && <p className="mt-1 text-xs text-gray-600">Накшатра: {house.lordNakshatra}</p>}
-          <p className="mt-1 text-xs text-gray-600">Простыми словами: управитель — планета, которая «отвечает» за знак этого дома.</p>
+          <p className="mt-1 text-xs text-gray-600">{house.lordHouse ? "Связь с другой сферой карты" : "Связь не рассчитана"}.</p>
         </div>
       </div>
 
@@ -126,6 +126,7 @@ function HouseCard({ house, expanded, onToggle }: {
 
           <details className="rounded-xl border border-gray-200 p-3">
             <summary className="cursor-pointer text-sm font-semibold text-gray-800">Показать расчётные основания</summary>
+            {house.lordNakshatra && <p className="mt-1 text-xs text-gray-600">Накшатра управителя: {house.lordNakshatra}</p>}
             <ul className="mt-2 space-y-1">
               {house.evidence.map((item) => <li key={item} className="text-xs leading-relaxed text-gray-600">• {item}</li>)}
             </ul>

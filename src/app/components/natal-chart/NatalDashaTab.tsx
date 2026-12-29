@@ -122,11 +122,13 @@ function PlanetProfile({ analysis }: { analysis: DashaLayerAnalysis }) {
 
 function PeriodCard({ analysis, active = false, timezone }: { analysis: DashaLayerAnalysis; active?: boolean; timezone: string }) {
   return (
-    <details className={`rounded-xl border bg-white p-4 ${active ? 'border-purple-300 shadow-sm' : 'border-gray-200'}`} open={active}>
+    <details className={`rounded-xl border bg-white p-4 ${active ? 'border-purple-300 shadow-sm' : 'border-gray-200'}`}>
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-gray-900">{analysis.profile.planetName} · {layerNames[analysis.layer]}{active ? ' · действует сейчас' : ''}</p>
           <p className="mt-1 text-xs text-gray-600">{formatDate(analysis.startDate, timezone)} — {formatDate(analysis.endDate, timezone)}</p>
+          <p className="mt-1 text-sm text-gray-700">{PERIOD_PLANET_MEANINGS[analysis.profile.planetName] ?? "Тема периода рассчитывается по положениям карты"}</p>
+          <p className="mt-1 text-sm"><strong>В вашей карте:</strong> {analysis.profile.house ? PERIOD_HOUSE_MEANINGS[analysis.profile.house] : "сфера не определена"}{analysis.profile.lifeAreaLinks.length > 0 ? " · " + analysis.profile.lifeAreaLinks.map(item => item.label).join(", ") : ""}</p>
         </div>
         <ChevronDown className="h-4 w-4 text-gray-500" />
       </summary>
@@ -150,7 +152,7 @@ export function NatalDashaTab({ natalChart, timezone }: NatalDashaTabProps) {
         </div>
         <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4">
           <p className="text-sm font-semibold text-blue-950">Как строится анализ</p>
-          <p className="mt-1 text-sm leading-relaxed text-blue-900">Здесь показаны три вложенных уровня времени: Махадаша — большой период, Антардаша — подпериод внутри него, Пратьянтардаша — ещё более короткий этап. Название указывает, с какой планетой связан каждый уровень в традиционной трактовке, но не означает, что в эти даты обязательно произойдёт определённое событие. Каждую планету сначала проверяем по основной карте рождения D1, а дополнительные карты (варги) используем только для уточнения.</p>
+          <p className="mt-1 text-sm leading-relaxed text-blue-900">Махадаша — общий жизненный период. Антардаша — этап внутри него. Пратьянтардаша — короткий этап. Сверяем все три с картой рождения (D1). Это символические темы, не обещание событий.</p>
         </div>
       </GlassCard>
 
@@ -173,7 +175,7 @@ export function NatalDashaTab({ natalChart, timezone }: NatalDashaTabProps) {
 
       <GlassCard>
         <div className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-purple-700" /><h3 className="text-lg font-semibold text-gray-900">Почему выделены именно эти темы</h3></div>
-        <p className="mt-2 mb-4 text-sm text-gray-600">Период сам по себе не описывает вашу жизнь. Приложение сопоставляет его планету с конкретными домами вашей карты: где она находится и какими домами управляет. Ниже показаны эти связи и исходные данные. Дополнительные карты могут уточнить трактовку, но не заменяют основную карту рождения.</p>
+        <p className="mt-2 mb-4 text-sm text-gray-600">Краткая тема видна сразу. Откройте период, чтобы увидеть личные связи с домами, планетами и дополнительными картами.</p>
         <PeriodCard analysis={current.mahadasha} active timezone={timezone} />
         {current.antardasha && <PeriodCard analysis={current.antardasha} active timezone={timezone} />}
         {current.pratyantardasha && <PeriodCard analysis={current.pratyantardasha} active timezone={timezone} />}
@@ -192,11 +194,11 @@ export function NatalDashaTab({ natalChart, timezone }: NatalDashaTabProps) {
       </GlassCard>}
 
       <GlassCard>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <div className="flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-amber-700" /><h4 className="font-semibold text-amber-950">Методика и ограничения</h4></div>
+        <details className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <summary className="flex cursor-pointer items-center gap-2"><ShieldAlert className="h-5 w-5 text-amber-700" /><h4 className="font-semibold text-amber-950">Методика и ограничения</h4></summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">{report.methodology.map((item) => <li key={item} className="text-xs leading-relaxed text-amber-900">{item}</li>)}</ul>
           <ul className="mt-3 list-disc space-y-1 pl-5">{report.warnings.map((item) => <li key={item} className="text-xs leading-relaxed text-amber-900">{item}</li>)}</ul>
-        </div>
+        </details>
       </GlassCard>
     </div>
   );

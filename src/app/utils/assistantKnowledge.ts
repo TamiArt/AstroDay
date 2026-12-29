@@ -52,34 +52,63 @@ function currentDayContext(context: AssistantContext): string {
   return `Текущая Луна: ${currentChart.planets.Moon.signName} (накшатра ${currentChart.planets.Moon.nakshatraName}, пада ${currentChart.planets.Moon.pada}). Панчанг: титхи «${panchang.tithi.name}», накшатра «${panchang.nakshatra.name}», йога «${panchang.yoga.name}». Планетарный час: ${hour}. Для локальных расчётов ${location}.`;
 }
 
-export function buildAssistantAnswer(question: string, context: AssistantContext): string {
+export interface AssistantReading {
+  summary: string;
+  action: string;
+  details: string[];
+}
+
+const PLANET_TOPICS: Record<PlanetName, string> = {
+  Sun: 'цели и уверенность', Moon: 'чувства и привычки', Mars: 'инициатива и действия',
+  Mercury: 'мышление и общение', Jupiter: 'обучение и развитие', Venus: 'отношения и творчество',
+  Saturn: 'ответственность и терпение', Rahu: 'новые цели и опыт', Ketu: 'сосредоточенность и отказ от лишнего',
+};
+const HOUSE_TOPICS = ['личность', 'деньги', 'общение и навыки', 'дом и семья', 'творчество и дети',
+  'работа и привычки', 'партнёрство', 'общие ресурсы', 'обучение', 'карьера', 'доходы и окружение', 'отдых'];
+
+export function buildAssistantReading(question: string, context: AssistantContext): AssistantReading {
   const q = question.toLocaleLowerCase('ru-RU');
-  const { natalChart } = context;
-  const today = currentDayContext(context);
-  const natalMoon = natalChart.planets.Moon;
-  const natalMoonHouse = wholeSignHouse(natalMoon.sign, natalChart.ascendant.sign);
+  const { natalChart, currentChart, panchang } = context;
   const planetMatch = planetAliases.find(({ aliases }) => aliases.some(alias => q.includes(alias)));
-  if (planetMatch && /(где|положен|наход|дом|знак|накшатр|расскаж|значен)/.test(q)) {
-    if (/(сейчас|сегодня|транзит|текущ)/.test(q)) {
-      const transitPosition = context.currentChart.planets[planetMatch.planet];
-      return 'Текущее положение ' + getPlanetName(planetMatch.planet) + ': знак ' + transitPosition.signName + ' (' + SIGNS_RU[transitPosition.sign] + '), накшатра ' + transitPosition.nakshatraName + ', пада ' + transitPosition.pada + '. Это положение на текущий момент; дом транзита нужно оценивать относительно натальной карты, а не Асцендента текущего неба. ' + today;
-    }
-    return `${planetPositionText(natalChart, planetMatch.planet)} Лагна: ${natalChart.ascendant.signName} (${SIGNS_RU[natalChart.ascendant.sign]}). ${today} Помните: одна позиция не описывает всю карту.`;
+  const today = currentDayContext(context);
+  const isCurrent = /(сейчас|сегодня|транзит|текущ)/.test(q);
+  const reading = (summary: string, action: string, details: string[]): AssistantReading => ({ summary, action, details });
+  if (planetMatch && (/(где|положен|наход|дом|знак|накшатр|расскаж|значен|показыва|моя|мой)/.test(q) || isCurrent)) {
+    const planet = planetMatch.planet;
+    const position = (isCurrent ? currentChart : natalChart).planets[planet];
+    const house = wholeSignHouse(position.sign, natalChart.ascendant.sign);
+    const sign = SIGNS_RU[position.sign] ?? position.signName;
+    return reading(
+      getPlanetName(planet) + (isCurrent ? ' сейчас' : ' в вашей карте') + ': ' + sign + ', ' + house + '-й дом (' + HOUSE_TOPICS[house - 1] + '). Символическая тема — ' + PLANET_TOPICS[planet] + '.',
+      'Подумайте, как эта тема связана с вашими реальными задачами в сфере «' + HOUSE_TOPICS[house - 1] + '».',
+      [
+        isCurrent
+          ? 'Текущее положение ' + getPlanetName(planet) + ': знак ' + position.signName + ' (' + sign + '), накшатра ' + position.nakshatraName + ', пада ' + position.pada + '. Дом отсчитывается от Асцендента рождения.'
+          : planetPositionText(natalChart, planet),
+        'Одна позиция не описывает всю карту. Подробности — в разделах «Натальная карта» и «Транзиты».',
+      ],
+    );
   }
-  if (/(сегодня|день|делать|план|рекоменд|сейчас)/.test(q)) {
-    return `${today} Практический шаг: выберите одну приоритетную задачу, определите ближайшее проверяемое действие и оставьте запас времени. Астрологические показатели можно использовать как символическую рамку для рефлексии, но не как гарантию результата или основание отменять важные дела.`;
+  if (/(панчанг|титхи|накшатр|йог)/.test(q)) {
+    return reading('Панчанг — пять календарных показателей. Сейчас лунный день «' + panchang.tithi.name + '»' + (panchang.tithi.meaning ? ': ' + panchang.tithi.meaning : '') + '.', 'Откройте «Панчанг», чтобы увидеть значение каждого из пяти показателей.', [today, 'Показатели меняются в течение суток. Это не запрет на действия и не гарантия результата.']);
   }
   if (/(работ|карьер|професс|деньг|финанс)/.test(q)) {
-    return `Для предварительного разбора работы и ресурсов важен 10-й дом (карьера и ответственность в традиционной системе): ${houseContext(natalChart, 10)} Для денег дополнительно рассматривают 2-й и 11-й дома: ${houseContext(natalChart, 2)} ${houseContext(natalChart, 11)} Чтобы сделать вывод именно по вашей карте, нужно оценить управителей этих домов, их положения, связи и действующую Дашу. Этот краткий ответ не является финансовой рекомендацией. ${today}`;
+    return reading('Ваша карта связывает карьеру с 10-м домом (' + SIGNS_RU[(natalChart.ascendant.sign + 9) % 12] + '), а деньги — со 2-м и 11-м домами.', 'Проверьте, какой навык можно применить на практике или использовать для профессионального развития.', [houseContext(natalChart, 10), houseContext(natalChart, 2), houseContext(natalChart, 11), 'Для персонального вывода учитываются управители, их положение и связи. Это не финансовый совет.']);
   }
   if (/(отнош|партн|люб|брак|совместим)/.test(q)) {
-    return `Для темы партнёрства в традиционном Джйотиш прежде всего изучают 7-й дом: ${houseContext(natalChart, 7)} Дополнительно анализируют Венеру, управителя 7-го дома и соответствующие показатели D9. Натальная Луна находится в ${natalMoon.signName} (${SIGNS_RU[natalMoon.sign]}), в ${natalMoonHouse}-м доме. Это не предсказывает отношения и не заменяет совместный анализ двух карт. ${today}`;
+    return reading('Ваша основная сфера партнёрства — 7-й дом (' + SIGNS_RU[(natalChart.ascendant.sign + 6) % 12] + '). В традиции его связывают с близкими отношениями и договорённостями.', 'Обсудите с партнёром один важный для вас вопрос: ожидания, границы или общие планы.', [houseContext(natalChart, 7), planetPositionText(natalChart, 'Moon'), 'Дополнительно рассматривают Венеру, управителя 7-го дома и D9. Это не предсказание качества отношений.']);
   }
-  if (/(луна|накшатр|панчанг|титхи|йог)/.test(q)) {
-    return `Натальная Луна: ${planetPositionText(natalChart, 'Moon')} ${today} Панчанг описывает традиционные качества лунного дня; используйте его как культурно-астрологическую рамку, а не как запрет или гарантию событий.`;
+  if (/(сегодня|день|делать|план|рекоменд|сейчас)/.test(q)) {
+    return reading('Луна сейчас в знаке ' + (SIGNS_RU[currentChart.planets.Moon.sign] ?? currentChart.planets.Moon.signName) + '. Лунный день: ' + panchang.tithi.name + (panchang.tithi.meaning ? ' — ' + panchang.tithi.meaning : '') + '.', 'Выберите одну важную задачу и ближайший проверяемый шаг. Оставьте запас времени.', [today, 'Символические ориентиры не требуют отменять важные дела.']);
   }
   if (/(карта|лагн|натал|рожд)/.test(q)) {
-    return `В вашей карте Лагна — ${natalChart.ascendant.signName} (${SIGNS_RU[natalChart.ascendant.sign]}). ${planetPositionText(natalChart, 'Moon')} ${planetPositionText(natalChart, 'Sun')} Это отправные точки, а не полный портрет. Для подробного разбора откройте соответствующие вкладки натальной карты. ${today}`;
+    return reading('Ваш восходящий знак (Асцендент) — ' + (SIGNS_RU[natalChart.ascendant.sign] ?? natalChart.ascendant.signName) + '. Солнце — символ целей, Луна — эмоций и привычек.', 'Начните с вкладки «Обзор» натальной карты, затем откройте нужную планету.', [planetPositionText(natalChart, 'Moon'), planetPositionText(natalChart, 'Sun'), 'Это отправные точки, не полный портрет личности.']);
   }
-  return `Я могу разобрать положение конкретной планеты, сегодняшний панчанг, темы работы и ресурсов или партнёрства. Например: «В каком доме мой Марс?», «Что показывает Луна сегодня?» или «Какие дома связаны с карьерой?». ${today} В ответах использую рассчитанные положения и отдельно отмечаю, где нужна более полная проверка.`;
+  return reading('Могу объяснить рассчитанные положения планет, календарные показатели, работу и партнёрство.', 'Попробуйте: «В каком доме мой Марс?» или «Что важно сегодня?».', ['Ответы используют встроенные правила Джйотиш и данные профиля. Если вопрос выходит за их пределы, я не подменяю ответ догадками.']);
+}
+
+/** Full text remains available for integrations and programmatic consumers. */
+export function buildAssistantAnswer(question: string, context: AssistantContext): string {
+  const answer = buildAssistantReading(question, context);
+  return [answer.summary, answer.action, ...answer.details].join('\n');
 }

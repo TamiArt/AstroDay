@@ -1,3 +1,4 @@
+import { ReadingDetails } from '../common/ReadingDetails';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, GitMerge, ShieldCheck } from 'lucide-react';
 import type { NatalChart } from '../../utils/astrology';
@@ -172,7 +173,7 @@ function buildHouseSummary(item: IntegratedEvidence): string {
   return parts.filter(Boolean).join(' ');
 }
 
-function buildPersonalSummary(area: IntegratedAreaSynthesis): string {
+function buildPersonalSummary(area: IntegratedAreaSynthesis): string[] {
   const planetItems = area.evidence.filter((item) => item.source === 'planet');
   const houseItems = area.evidence.filter((item) => item.source === 'house');
   const yogaItems = area.evidence.filter((item) => item.source === 'yoga');
@@ -203,10 +204,10 @@ function buildPersonalSummary(area: IntegratedAreaSynthesis): string {
 
   const uniqueParts = [...new Set(parts)];
   if (!uniqueParts.length) {
-    return 'В натальных показателях этой сферы пока недостаточно данных для персонального вывода. Если доступны только Даша, транзиты или дополнительные карты, они показываются как отдельный временной или тематический контекст и не подменяют базовый разбор D1.';
+    return ['Недостаточно данных основной карты. Даша, транзиты и дополнительные карты не заменяют её.'];
   }
 
-  return uniqueParts.join(' ');
+  return uniqueParts;
 }
 
 function explainEvidence(item: IntegratedEvidence, area: IntegratedAreaSynthesis): string {
@@ -306,7 +307,7 @@ function AreaCard({ area }: { area: IntegratedAreaSynthesis }) {
   const examples = [...new Set(planetKeys.flatMap((key) => PLANET_EXAMPLES[key] ?? []))];
   const watchouts = [...new Set(planetKeys.map((key) => PLANET_WATCHOUTS[key]).filter(Boolean))];
   const planetSteps = [...new Set(planetKeys.map((key) => PLANET_PRACTICAL_STEPS[key]).filter(Boolean))];
-  const practicalStep = [AREA_EXAMPLES[area.id], ...planetSteps].filter(Boolean).join('. ');
+  const practicalStep = AREA_EXAMPLES[area.id];
   const hasEvidence = area.evidence.length > 0;
 
   return (
@@ -325,20 +326,22 @@ function AreaCard({ area }: { area: IntegratedAreaSynthesis }) {
 
       {hasEvidence ? (
         <>
-          <p className="text-sm leading-relaxed text-gray-800">{buildPersonalSummary(area)}</p>
+          <p className="text-sm text-gray-800"><strong>Темы карты:</strong> {planetKeys.length ? planetKeys.map(key => PLANETS[key]).join(", ") : "связи по домам и другим показателям"}. {planetKeys.length > 0 && "Символические качества: " + planetKeys.map(key => PLANET_MEANINGS[key]).filter(Boolean).slice(0, 2).join("; ") + "."}</p>
+          <ReadingDetails title="Персональные связи в карте"><ul className="list-disc space-y-2 pl-5 text-sm">{buildPersonalSummary(area).map(item => <li key={item}>{item}</li>)}</ul></ReadingDetails>
+          <ReadingDetails title="Другие проявления и практические шаги">
           {examples.length > 0 && (
             <section className="space-y-1">
               <h5 className="text-sm font-semibold text-gray-800">Как эти качества могут проявляться</h5>
-              <p className="text-sm leading-relaxed text-gray-700">{examples.join('; ')}.</p>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">{examples.map(item => <li key={item}>{item}</li>)}</ul>
             </section>
           )}
+          {planetSteps.length > 0 && <ul className="list-disc space-y-1 pl-5 text-sm">{planetSteps.map(item => <li key={item}>{item}</li>)}</ul>}
+          {watchouts.length > 0 && <ul className="list-disc space-y-1 pl-5 text-sm">{watchouts.map(item => <li key={item}>{item}</li>)}</ul>}
+          </ReadingDetails>
           <section className="rounded-lg bg-blue-50 p-3 space-y-1">
             <h5 className="text-sm font-semibold text-blue-900">Практический шаг</h5>
             <p className="text-sm leading-relaxed text-gray-800">{practicalStep}.</p>
           </section>
-          {watchouts.length > 0 && (
-            <p className="text-xs leading-relaxed text-gray-600"><strong>На что обратить внимание:</strong> {watchouts.join('; ')}.</p>
-          )}
           <EvidenceDetails area={area} />
         </>
       ) : (

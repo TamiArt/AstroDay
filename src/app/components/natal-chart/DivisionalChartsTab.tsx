@@ -1,3 +1,4 @@
+import { ReadingDetails } from '../common/ReadingDetails';
 import { BookOpen, Layers, ShieldAlert } from 'lucide-react';
 import type { NatalChart as NatalChartType } from '../../utils/astrology';
 import { analyzeDivisionalCharts, VARGA_ANALYSIS_RULES, type VargaAnalysis, type VargaHouseEvidence } from '../../utils/divisionalChartAnalysis';
@@ -36,13 +37,13 @@ function VargaDetail({ analysis }: { analysis: VargaAnalysis }) {
   const riskLabel = analysis.boundarySensitivity.risk === 'high' ? 'высокая близость к границе'
     : analysis.boundarySensitivity.risk === 'moderate' ? 'умеренная близость к границе' : 'нет близости к границе по выбранному порогу';
   return (
-    <details className="rounded-xl border border-indigo-100 bg-white p-4" open={false}>
+    <details className="rounded-xl border border-indigo-100 bg-white p-4">
       <summary className="cursor-pointer list-none">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div><h4 className="font-bold text-gray-900">{analysis.name}</h4><p className="text-sm text-indigo-700">{analysis.topic}</p></div>
           <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs text-indigo-800">Дополнительная карта по теме</span>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-gray-700">Эта дополнительная карта рассматривает тему «{analysis.topic.toLowerCase()}». Основная карта рождения D1 <TermTooltip term="d1" /> показывает общий рисунок карты, а дополнительная варга <TermTooltip term="varga" /> помогает подробнее рассмотреть только указанную область. Её нельзя читать отдельно от D1.</p>
+        <p className="mt-2 text-sm leading-relaxed text-gray-700">{analysis.comparisons.length ? "Сравниваем положения: " + analysis.comparisons.map(item => PLANET_NAMES_RU[item.planet] ?? item.planet).join(", ") + "." : "Нет данных для сравнения планет."} Нажмите, чтобы увидеть конкретные связи.</p>
       </summary>
       <div className="mt-4 space-y-4">
         <section className="rounded-lg bg-indigo-50/70 p-3"><h5 className="text-sm font-semibold text-indigo-900">Как читать это сравнение</h5><p className="mt-1 text-sm leading-relaxed text-gray-800">Сначала посмотрите на основную карту D1: она задаёт общий контекст. Затем сравните с ней тематическую карту. Если в обеих картах повторяется одна и та же связь, внутри системы Джйотиш трактовки согласуются. Если положения отличаются, это не означает ошибку: дополнительная карта рассчитана по отдельному правилу и показывает другой срез темы. Само совпадение не доказывает событие и не повышает его вероятность.</p></section>
@@ -80,17 +81,17 @@ export function DivisionalChartsTab({ natalChart }: DivisionalChartsTabProps) {
           <h4 className="font-semibold text-indigo-950">Основная карта рождения — D1 (Раши) <TermTooltip term="d1" /></h4>
           <p className="mt-1 text-sm text-indigo-900">Восходящий знак (Асцендент): {report.baseChart.ascendantSign}, {report.baseChart.ascendantDegree.toFixed(2)}°.</p>
           <p className="mt-2 text-sm text-gray-700">{report.baseChart.principle}</p>
-          <div className="mt-3 grid gap-2 md:grid-cols-2">{report.baseChart.evidence.map((item) => <HouseEvidence key={item.house} item={item} />)}</div>
+          <ReadingDetails title="Исходные положения основной карты"><div className="grid gap-2 md:grid-cols-2">{report.baseChart.evidence.map((item) => <HouseEvidence key={item.house} item={item} />)}</div></ReadingDetails>
           <p className="mt-3 text-xs text-gray-600">Все выводы по дополнительным картам нужно сверять с D1. Если время рождения указано неточно, положения в некоторых варгах могут измениться.</p>
         </div>
       </GlassCard>
 
-      <GlassCard>
-        <h3 className="mb-1 text-lg font-semibold text-gray-900">Схемы дополнительных карт</h3><p className="mb-4 text-sm text-gray-600">Обозначение D2, D9, D10 и т. п. — номер конкретного деления знаков. Это технические схемы расчёта, а не отдельные гороскопы.</p>
+      <ReadingDetails title="Схемы дополнительных карт">
+        <h3 className="sr-only">Схемы дополнительных карт</h3><p className="mb-4 text-sm text-gray-600">Обозначение D2, D9, D10 и т. п. — номер конкретного деления знаков. Это технические схемы расчёта, а не отдельные гороскопы.</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {divisionalCharts.map((chart) => <div key={chart.division} className="rounded-lg border border-gray-200 bg-white p-3"><DivisionalChartWheel chart={chart} size={210} /><p className="mt-2 text-center text-xs text-gray-600">{chart.calculationRule === 'specific' ? 'Отдельное правило Парашари' : 'Общая формула'}</p></div>)}
         </div>
-      </GlassCard>
+      </ReadingDetails>
 
       <GlassCard>
         <div className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-indigo-700" /><h3 className="text-lg font-semibold text-gray-900">Как читать дополнительные карты</h3></div>

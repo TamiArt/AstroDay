@@ -1,3 +1,4 @@
+import { MeaningGrid, ReadingDetails } from '../common/ReadingDetails';
 import type { NatalPlanetPersonalizedAnalysis } from '../../utils/natalPlanetPersonalizedAnalysis';
 
 const HOUSE_NAMES: Record<number, string> = {
@@ -53,12 +54,6 @@ const PLANET_NAMES: Record<string, string> = {
   Jupiter: 'Юпитер', Venus: 'Венера', Saturn: 'Сатурн', Rahu: 'Раху', Ketu: 'Кету',
 };
 
-function formatRuledHouses(houses: number[]): string {
-  const numbers = houses.map((house) => house + '-м');
-  if (numbers.length === 1) return numbers[0] + ' домом';
-  return numbers.slice(0, -1).join(', ') + ' и ' + numbers[numbers.length - 1] + ' домами';
-}
-
 function getDignityExplanation(planet: NatalPlanetPersonalizedAnalysis): string {
   const dignity = planet.dignity?.dignity;
   if (dignity === 'not_applicable') {
@@ -79,6 +74,13 @@ function getDignityExplanation(planet: NatalPlanetPersonalizedAnalysis): string 
   return 'Статус достоинства не рассчитан в доступных данных; оценка не подменяется предположением.';
 }
 
+export function getPlanetPlainMeaning(planet: NatalPlanetPersonalizedAnalysis): string {
+  if (!planet.available) return 'Положение не рассчитано';
+  const signStyle = planet.sign ? SIGN_STYLES[planet.sign] : null;
+  const house = planet.house ? HOUSE_NAMES[planet.house] : null;
+  return [planet.function, signStyle && 'способ: ' + signStyle, house && 'сфера: ' + house].filter(Boolean).join(' · ');
+}
+
 export function NatalPlanetStory({ planet }: { planet: NatalPlanetPersonalizedAnalysis }) {
   if (!planet.available) {
     return <p className="text-sm leading-relaxed text-gray-600">{planet.interpretation} Недостающие данные не заменяются предположениями.</p>;
@@ -91,67 +93,22 @@ export function NatalPlanetStory({ planet }: { planet: NatalPlanetPersonalizedAn
   const houseName = planet.house ? HOUSE_NAMES[planet.house] : null;
   const ruledHouses = planet.ruledHouses.map((house) => house + '-й дом — ' + (HOUSE_NAMES[house] ?? 'сфера не определена'));
   const applications = PLANET_APPLICATIONS[planet.planet] ?? [];
-  const summary = sign && planet.house
-    ? 'В символике ' + name + ' — ' + planet.function + '. В знаке ' + signGenitive + ' эта тема рассматривается через ' + (signStyle ?? 'символику знака') + ', а ' + planet.house + '-й дом связывает её с темами «' + (houseName ?? 'сфера не определена') + '».'
-    : name + ' символизирует ' + planet.function + '. Часть данных о знаке или доме отсутствует, поэтому полное сочетание «планета — знак — дом» здесь не формулируется.';
-
   return (
-    <div className="space-y-4 text-sm leading-relaxed">
-      <section className="rounded-xl bg-indigo-50/70 p-3">
-        <h5 className="font-semibold text-indigo-950">Главный вывод</h5>
-        <p className="mt-1 font-semibold text-gray-900">{summary}</p>
-        <p className="mt-2 text-xs text-gray-600">Такое прочтение относится к символической традиции Джйотиш и предлагает тему для самонаблюдения, а не психологический диагноз или обязательное описание характера.</p>
-      </section>
-
-      <section>
-        <h5 className="font-semibold text-indigo-900">Что символизирует планета?</h5>
-        <p className="mt-1 text-gray-800">Ключевые темы: {planet.function}.</p>
-      </section>
-
-      <section>
-        <h5 className="font-semibold text-indigo-900">Как проявляется в знаке?</h5>
-        <p className="mt-1 text-gray-800">
-          {sign && signGenitive
-            ? 'Планета находится в знаке ' + signGenitive + '. В символическом прочтении этот знак связывают с темами: ' + (signStyle ?? 'особенности знака в этой модели не описаны') + '.'
-            : 'Знак планеты не определён в исходных данных.'}
-        </p>
-      </section>
-
-      <section>
-        <h5 className="font-semibold text-indigo-900">С какой сферой связан дом?</h5>
-        <p className="mt-1 text-gray-800">
-          {planet.house && houseName
-            ? planet.house + '-й дом связывают с темами «' + houseName + '». Поэтому символические качества ' + name + ' рассматриваются через эту сферу жизни.'
-            : 'Дом планеты не определён в исходных данных.'}
-        </p>
-      </section>
-
-      <section>
-        <h5 className="font-semibold text-indigo-900">Какими домами управляет планета?</h5>
-        <p className="mt-1 text-gray-800">
-          {ruledHouses.length
-            ? name + ' управляет ' + formatRuledHouses(planet.ruledHouses) + ': ' + ruledHouses.join('; ') + '. Управление домом и положение планеты — разные связи.'
-            : 'Управляемые дома не определены в доступных данных.'}
-        </p>
-      </section>
-
-      <section>
-        <h5 className="font-semibold text-indigo-900">Достоинство планеты</h5>
-        <p className="mt-1 text-gray-800">{getDignityExplanation(planet)}</p>
-      </section>
-
-      <section>
-        <h5 className="font-semibold text-indigo-900">Где эти темы могут быть полезны?</h5>
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-gray-800">
-          {applications.map((item) => <li key={item}>{item}</li>)}
-        </ul>
-      </section>
-
-      <section className="rounded-lg border border-amber-100 bg-amber-50/70 p-3">
-        <h5 className="font-semibold text-amber-900">На что обратить внимание</h5>
-        <p className="mt-1 text-gray-800">{PLANET_WATCHOUTS[planet.planet] ?? 'Полезно наблюдать за тем, как эта тема проявляется в конкретных обстоятельствах.'}.</p>
-      </section>
-
+    <div className="space-y-3 text-sm">
+      <MeaningGrid items={[
+        { label: 'Что символизирует', value: planet.function },
+        { label: 'Как проявляется — знак', value: signStyle ?? (sign ?? 'Знак не определён') },
+        { label: 'Где — сфера жизни', value: houseName ?? 'Дом не определён' },
+        { label: 'Что попробовать', value: applications[0] ?? 'Наблюдать за этой темой в повседневной жизни' },
+      ]} />
+      <p className="rounded-lg border border-amber-100 bg-amber-50/70 p-3 text-gray-800"><strong>На что обратить внимание:</strong> {PLANET_WATCHOUTS[planet.planet] ?? 'Учитывайте реальные обстоятельства'}.</p>
+      <p className="text-xs text-gray-600">Это традиционная символика, не оценка личности или прогноз.</p>
+      <ReadingDetails title="Как получен вывод">
+        <p><strong>{name}:</strong> {signGenitive ? 'знак ' + signGenitive : 'знак неизвестен'} · {planet.house ? planet.house + '-й дом' : 'дом неизвестен'}.</p>
+        <p><strong>Связанные сферы (управляемые дома):</strong> {ruledHouses.length ? ruledHouses.join('; ') : 'не определены'}.</p>
+        <p><strong>Статус положения (достоинство):</strong> {getDignityExplanation(planet)}</p>
+        <ul className="list-disc space-y-1 pl-5">{applications.slice(1).map((item) => <li key={item}>{item}</li>)}</ul>
+      </ReadingDetails>
       <details className="rounded-lg border border-gray-200 p-3">
         <summary className="cursor-pointer font-medium text-gray-800">Дополнительные связи и технические основания</summary>
         <div className="mt-3 space-y-2 text-gray-700">

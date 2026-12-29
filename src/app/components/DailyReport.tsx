@@ -159,12 +159,13 @@ export function DailyReport({
                     {getPlanetName(getBasePlanetName(aspect.planet2))}
                   </span>
                 </div>
-                <p className="mt-3 text-sm font-medium">{describeAspect(aspect)}</p>
+                <p className="mt-3 text-sm font-semibold">Что это может означать для вас</p>
                 <p className="mt-1 text-sm leading-relaxed opacity-80">
                   {getAspectExplanation(aspect)}
                 </p>
                 <details className="mt-3 border-t border-border/70 pt-2 text-xs opacity-65">
                   <summary className="cursor-pointer">Техническое название и параметры</summary>
+                  <p className="mt-2">{describeAspect(aspect)}</p>
                   <p className="mt-2">
                     Тип связи: {aspect.type}; угол: {aspect.angle}°; орбис: {aspect.orb.toFixed(2)}°;
                     условная сила по модели: {aspect.strength.toFixed(1)}/10.
@@ -198,10 +199,7 @@ export function DailyReport({
       <div className="flex items-start gap-2 rounded-xl border border-border p-4 text-xs leading-relaxed opacity-70">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
-          Джйотиш предлагает символические ориентиры, а не гарантированные события.
-          Используйте рекомендации как подсказки для планирования, учитывая реальные обстоятельства
-          и собственное самочувствие. Важные финансовые, медицинские и юридические решения принимайте
-          на основе проверяемых фактов и советов профильных специалистов.
+          Это символические подсказки, не прогноз событий. Для важных решений опирайтесь на реальные обстоятельства, факты и специалистов.
         </p>
       </div>
     </div>

@@ -234,7 +234,7 @@ export function VastuPropertyAssessment() {
         <div className="space-y-4">
           <div>
             <h3 className="text-xl font-semibold">2. План помещений: сетка 3 × 3</h3>
-            <p className="text-sm opacity-70 mt-1">Выберите основную функцию каждого сектора. Если сектор пересекает несколько комнат, укажите преобладающее назначение; точную геометрию можно дополнительно отметить в редакторе плана.</p>
+            <p className="text-sm opacity-70 mt-1">Укажите, для чего используется каждый сектор. Если комнат несколько — выберите главное назначение. Точный план можно отметить в редакторе.</p>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {VASTU_SECTORS.map((sector) => (
@@ -275,7 +275,7 @@ export function VastuPropertyAssessment() {
         <div className="space-y-4">
           <div>
             <h3 className="text-xl font-semibold">3. Техническая и юридическая проверка</h3>
-            <p className="text-sm opacity-70 mt-1">Отметьте только то, что действительно проверено. «Неизвестно» не означает, что дефектов нет. Высокоприоритетные замечания нельзя компенсировать хорошим соответствием Васту.</p>
+            <p className="text-sm opacity-70 mt-1">Отмечайте только проверенные факты. «Неизвестно» не означает отсутствие дефектов. Васту не компенсирует технические или юридические риски.</p>
           </div>
           <div className="grid gap-2 md:grid-cols-2">
             {PROPERTY_CONDITION_ITEMS.map((item) => (
